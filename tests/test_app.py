@@ -191,7 +191,7 @@ def test_offering_semester_format_rejected(client, app, semester):
     login(client, "admin@test.com", "admin123")
     r = client.post("/admin/offerings", data={"course_id": i["SE301"], "teacher_id": i["t2"],
                                               "semester": semester}, follow_redirects=True)
-    assert b"Semester must look like" in r.data
+    assert b"Semester must look like &#39;Fall 2026&#39;" in r.data   # quotes are HTML-escaped
     with app.app_context():
         assert Offering.query.count() == 2
 
@@ -435,13 +435,15 @@ def test_valid_marks_saved_and_graded(client, app):
     ((11, 10, 30, 50), b"Quiz marks must be between 0 and 10"),
     ((-1, 10, 30, 50), b"Quiz marks must be between 0 and 10"),
     ((10, 10, 30, "abc"), b"Enter a number"),
-    ((10, "", 30, 50), b"Enter a number"),
+    ((10, "", 30, 50), b"Assignment: Enter a number"),
+    (("", 10, 30, 50), b"Quiz: Enter a number"),
 ])
 def test_invalid_marks_rejected_nothing_saved(client, app, row, message):
     login(client, "t1@test.com", "teacher123")
     r = client.post("/teacher/offerings/1/marks",
                     data=marks_form(app, {"SE-001": row, "SE-002": (5, 5, 15, 24)}))
-    assert message in r.data and b"nothing was saved" in r.data
+    assert message in r.data
+    assert b"Some marks are invalid. Fix the highlighted rows; nothing was saved." in r.data
     with app.app_context():
         assert all(e.mark is None for e in Enrollment.query.all())
 
@@ -584,3 +586,67 @@ def test_change_password_min_length(client):
     r = client.post("/change-password", data={"old_password": "student123", "new_password": "short"})
     assert b"Password must be at least 8 characters" in r.data
 
+
+# ---- section 7 error messages not covered above -------------------------------
+def test_change_password_wrong_current_password(client):
+    login(client, "s1@test.com", "student123")
+    r = client.post("/change-password", data={"old_password": "wrong-pass",
+                                               "new_password": "newpass123"})
+    assert b"Current password is incorrect" in r.data
+    client.get("/logout")
+    assert b"Invalid email or password" not in login(client, "s1@test.com", "student123").data
+
+
+def test_cannot_send_back_a_draft(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/1/send-back", follow_redirects=True)
+    assert b"Only submitted results can be sent back" in r.data
+    with app.app_context():
+        assert db.session.get(Offering, 1).result_status == "draft"
+
+
+def test_course_code_and_title_required(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/courses/new", data={"code": " ", "title": "", "credit_hours": "3"},
+                    follow_redirects=True)
+    assert b"Course code is required" in r.data and b"Course title is required" in r.data
+    with app.app_context():
+        assert Course.query.count() == 2
+
+
+def test_roll_number_required(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/new", data={
+        "name": "X", "email": "x@test.com", "roll_no": "", "current_semester": "3",
+        "password": "password1"}, follow_redirects=True)
+    assert b"Roll number is required" in r.data
+    with app.app_context():
+        assert Student.query.count() == 2
+
+
+def test_srs_section7_messages_exist_in_code():
+    """Every message listed in SRS section 7 must be produced by the code (SRS is the contract)."""
+    import html
+    import re
+
+    import grading
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    srs = open(os.path.join(root, "docs", "SRS.md"), encoding="utf-8").read()
+    section = srs.split("## 7.0", 1)[1].split("\n## ", 1)[0]
+    code = "".join(open(os.path.join(root, f), encoding="utf-8").read()
+                   for f in ("app.py", "grading.py"))
+    # messages the code builds from a template rather than writing out in full
+    code += "".join(f"{grading.COMPONENT_LABEL[c]} marks must be between 0 and {m}\n"
+                    f"{grading.COMPONENT_LABEL[c]}: Enter a number\n"
+                    for c, m in grading.COMPONENT_MAX.items())
+    rows = [line for line in section.splitlines()
+            if line.startswith("| ") and not line.startswith("| Field / action")]
+    assert len(rows) >= 30
+    missing = []
+    for row in rows:
+        shown = html.unescape(row.strip("| ").split(" | ")[2])
+        shown = re.sub(r"^<Component>: (.*?) \(e\.g\. \"(.*)\"\)$", r"\2", shown)
+        for message in shown.split(" / "):
+            if message.strip() not in code:
+                missing.append(message.strip())
+    assert not missing, f"SRS section 7 messages not found in the code: {missing}"
