@@ -152,6 +152,69 @@ def test_cannot_delete_offering_with_enrollments(client, app):
         assert Enrollment.query.filter_by(offering_id=1).count() == 2
 
 
+# ---- REQ-06 enrollment --------------------------------------------------------
+def publish_offering_1(client, app):
+    submit_all(client, app)
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/1/publish")
+    with app.app_context():
+        assert db.session.get(Offering, 1).result_status == "published"
+
+
+def test_admin_enrolls_students(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/2", data={"student_ids": ["1", "2"]}, follow_redirects=True)
+    assert b"2 student(s) enrolled" in r.data
+    with app.app_context():
+        assert Enrollment.query.filter_by(offering_id=2).count() == 2
+
+
+def test_enroll_with_no_students_selected(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/2", data={}, follow_redirects=True)
+    assert b"No students selected" in r.data
+    with app.app_context():
+        assert Enrollment.query.filter_by(offering_id=2).count() == 0
+
+
+def test_enrolling_twice_creates_no_duplicate(client, app):
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/1", data={"student_ids": ["1"]})
+    with app.app_context():
+        assert Enrollment.query.filter_by(offering_id=1, student_id=1).count() == 1
+
+
+def test_admin_removes_student(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/enrollments/1/delete", follow_redirects=True)
+    assert b"Student removed from the course" in r.data
+    with app.app_context():
+        assert db.session.get(Enrollment, 1) is None
+        assert Enrollment.query.filter_by(offering_id=1).count() == 1
+
+
+def test_cannot_enroll_after_publish(client, app):
+    publish_offering_1(client, app)
+    with app.app_context():
+        u = User(name="Student Three", email="s3@test.com", role="student",
+                 password_hash=generate_password_hash("student123"))
+        db.session.add(Student(user=u, roll_no="SE-003", current_semester=5))
+        db.session.commit()
+        sid = Student.query.filter_by(roll_no="SE-003").first().id
+    r = client.post("/admin/offerings/1", data={"student_ids": [str(sid)]}, follow_redirects=True)
+    assert b"Cannot change enrollments after results are published" in r.data
+    with app.app_context():
+        assert Enrollment.query.filter_by(offering_id=1).count() == 2
+
+
+def test_cannot_remove_student_after_publish(client, app):
+    publish_offering_1(client, app)
+    r = client.post("/admin/enrollments/1/delete", follow_redirects=True)
+    assert b"Cannot change enrollments after results are published" in r.data
+    with app.app_context():
+        assert db.session.get(Enrollment, 1) is not None
+
+
 # ---- REQ-03 student validation ------------------------------------------------
 def test_duplicate_roll_number_rejected(client):
     login(client, "admin@test.com", "admin123")
