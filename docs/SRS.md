@@ -389,7 +389,7 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 
 ## 9.0 Verification and Traceability
 
-Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **111 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
+Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **117 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
 
 | Req. | Verified by | Technique |
 |---|---|---|
@@ -407,7 +407,7 @@ Each requirement is verified by automated PyTest tests (tests/test_grading.py fo
 | REQ-12 | test_status_decision_table (R1–R4), test_student_sees_only_own_results_and_status | Decision table testing |
 | REQ-13 | test_lifecycle_draft_submitted_published, test_teacher_cannot_edit_after_submit, test_cannot_publish_a_draft, test_send_back_returns_to_draft, test_submit_requires_all_students | State transition testing |
 | REQ-14 | test_lifecycle_… (hidden before publish), test_student_sees_only_own_results_and_status | Security testing |
-| REQ-15 | Manual test: open and print transcript as student and as admin | Use-case testing |
+| REQ-15 | test_student_transcript_shows_published_semester, test_transcript_hides_unpublished_results, test_transcript_orders_semesters_and_calculates_cgpa, test_admin_views_any_student_transcript, test_admin_transcript_unknown_student_is_404, test_student_cannot_open_admin_transcript; manual test: print the transcript from the browser | System test, security testing, use-case testing |
 | REQ-16 | test_wrong_role_gets_403 (5 cases), test_pages_require_login | Security / access testing |
 | REQ-17 | test_change_password_min_length | BVA |
 
