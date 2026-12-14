@@ -320,22 +320,37 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 | Field / action | Rule | Message shown |
 |---|---|---|
 | Login | Email and password match a user | Invalid email or password |
+| Name (student, teacher) | Required | Name is required |
 | Email | Valid format and unique | Enter a valid email / Email already exists |
-| Roll number | Required and unique | Roll number already exists |
+| Password (new student or teacher; optional on edit) | At least 8 characters | Password must be at least 8 characters |
+| Roll number | Required and unique | Roll number is required / Roll number already exists |
 | Current semester | Whole number 1–8 | Semester must be between 1 and 8 |
-| Course code | Required and unique | Course code already exists |
+| Course code | Required and unique | Course code is required / Course code already exists |
+| Course title | Required | Course title is required |
 | Credit hours | Whole number 1–4 | Credit hours must be between 1 and 4 |
+| Offering course | An existing course is selected | Select a course |
+| Offering teacher | An existing teacher is selected | Select a teacher |
 | Offering semester | Spring / Summer / Fall + year | Semester must look like 'Fall 2026' |
-| Quiz, Assignment | Number 0–10 | Quiz marks must be between 0 and 10 |
+| Create offering | Course not already offered in that semester | This course is already offered in that semester |
+| Enroll students | At least one student selected | No students selected |
+| Enroll / remove student | Offering not Published | Cannot change enrollments after results are published |
+| Quiz | Number 0–10 | Quiz marks must be between 0 and 10 |
+| Assignment | Number 0–10 | Assignment marks must be between 0 and 10 |
 | Midterm | Number 0–30 | Midterm marks must be between 0 and 30 |
 | Final | Number 0–50 | Final marks must be between 0 and 50 |
-| Any marks field | Not empty when the row has other marks; numeric | Enter a number |
+| Any marks field | Numeric (not text, NaN or Infinity) | Enter a number |
+| Any marks field | Not empty when the row has other marks | &lt;Component&gt;: Enter a number (e.g. "Quiz: Enter a number") |
+| Save or submit marks | Every row valid; otherwise nothing is saved | Some marks are invalid. Fix the highlighted rows; nothing was saved. |
 | Submit results | All enrolled students have all four marks | Enter marks for all students before submitting |
 | Edit after submit | Status must be Draft | Results are locked and cannot be edited |
 | Publish | Status must be Submitted | Only submitted results can be published |
+| Send back | Status must be Submitted | Only submitted results can be sent back |
+| Delete student | No published results | Cannot delete a student with published results |
 | Delete course | No enrolled students | Cannot delete a course with enrolled students |
 | Delete teacher | Not assigned to an offering | Cannot delete a teacher assigned to a course offering |
-| Password | At least 8 characters | Password must be at least 8 characters |
+| Delete offering | No enrolled students | Cannot delete an offering with enrolled students |
+| Change password: current | Matches the stored password | Current password is incorrect |
+| Change password: new | At least 8 characters | Password must be at least 8 characters |
 
 ## 8.0 Use Cases
 
