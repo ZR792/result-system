@@ -124,6 +124,34 @@ def test_cannot_delete_course_with_enrollments(client):
     assert b"Cannot delete a course with enrolled students" in r.data
 
 
+def test_delete_course_also_deletes_its_empty_offerings(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/courses/2/delete", follow_redirects=True)
+    assert b"Course deleted" in r.data
+    with app.app_context():
+        assert db.session.get(Course, 2) is None
+        assert db.session.get(Offering, 2) is None
+
+
+# ---- REQ-05 offering delete ---------------------------------------------------
+def test_delete_offering_without_enrollments(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/2/delete", follow_redirects=True)
+    assert b"Course offering deleted" in r.data
+    with app.app_context():
+        assert db.session.get(Offering, 2) is None
+        assert db.session.get(Course, 2) is not None   # the course itself stays
+
+
+def test_cannot_delete_offering_with_enrollments(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/1/delete", follow_redirects=True)
+    assert b"Cannot delete an offering with enrolled students" in r.data
+    with app.app_context():
+        assert db.session.get(Offering, 1) is not None
+        assert Enrollment.query.filter_by(offering_id=1).count() == 2
+
+
 # ---- REQ-03 student validation ------------------------------------------------
 def test_duplicate_roll_number_rejected(client):
     login(client, "admin@test.com", "admin123")
