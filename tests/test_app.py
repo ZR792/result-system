@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app import create_app  # noqa: E402
-from models import Course, Enrollment, Offering, Student, User, db  # noqa: E402
+from models import Course, Enrollment, Mark, Offering, Student, User, db  # noqa: E402
 
 
 @pytest.fixture()
@@ -329,6 +329,67 @@ def test_student_sees_only_own_results_and_status(client, app):
     page = client.get("/student/results").data
     assert b"Probation" in page          # 49 -> F, GPA 0.00 -> CGPA < 2.00
     assert b"Student One" not in page
+
+
+# ---- REQ-15 transcript --------------------------------------------------------
+def test_student_transcript_shows_published_semester(client, app):
+    publish_offering_1(client, app)
+    client.get("/logout")
+    login(client, "s1@test.com", "student123")
+    r = client.get("/student/transcript")
+    assert r.status_code == 200
+    page = r.data
+    assert b"Student One" in page and b"SE-001" in page
+    assert b"Fall 2026" in page and b"SE301" in page
+    assert b"GPA 4.00" in page and b"CGPA 4.00" in page and b"Good Standing" in page
+    assert b"window.print()" in page
+
+
+def test_transcript_hides_unpublished_results(client, app):
+    submit_all(client, app)          # submitted, not published
+    login(client, "s1@test.com", "student123")
+    page = client.get("/student/transcript").data
+    assert b"No published results yet" in page
+    assert b"SE301" not in page
+
+
+def test_transcript_orders_semesters_and_calculates_cgpa(client, app):
+    with app.app_context():
+        from app import apply_marks
+        s1 = Student.query.filter_by(roll_no="SE-001").first()
+        spring = Offering(course=Course.query.filter_by(code="CS201").first(),
+                          teacher=User.query.filter_by(email="t2@test.com").first(),
+                          semester="Spring 2026", result_status="published")
+        enr = Enrollment(student=s1, offering=spring)
+        mark = Mark(enrollment=enr)
+        db.session.add_all([spring, enr, mark])
+        apply_marks(mark, {"quiz": 7, "assignment": 7, "midterm": 21, "final": 35})  # 70 -> B-
+        db.session.commit()
+    publish_offering_1(client, app)  # Fall 2026: SE301 = 100 -> A
+    client.get("/logout")
+    login(client, "s1@test.com", "student123")
+    page = client.get("/student/transcript").data
+    assert page.index(b"Spring 2026") < page.index(b"Fall 2026")
+    assert b"GPA 2.67" in page and b"CGPA 2.67" in page     # Spring: CS201, 4 cr
+    assert b"CGPA 3.24" in page                             # (2.67*4 + 4.00*3) / 7
+
+
+def test_admin_views_any_student_transcript(client, app):
+    publish_offering_1(client, app)
+    r = client.get("/admin/students/2/transcript")
+    assert r.status_code == 200
+    assert b"SE-002" in r.data and b"SE301" in r.data and b"Probation" in r.data
+    assert b"SE-001" not in r.data
+
+
+def test_admin_transcript_unknown_student_is_404(client):
+    login(client, "admin@test.com", "admin123")
+    assert client.get("/admin/students/999/transcript").status_code == 404
+
+
+def test_student_cannot_open_admin_transcript(client):
+    login(client, "s1@test.com", "student123")
+    assert client.get("/admin/students/2/transcript").status_code == 403
 
 
 # ---- change password ----------------------------------------------------------
