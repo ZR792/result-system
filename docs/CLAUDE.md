@@ -21,7 +21,7 @@ It was chosen because every rule has an exact expected output, which makes it id
 pip install -r requirements.txt
 python seed.py        # deletes and recreates app.db with demo data
 python app.py         # http://127.0.0.1:5000 (debug mode)
-pytest -v             # 117 tests, all must pass
+pytest -v             # 127 tests, all must pass
 ```
 
 On Windows, use `py` instead of `python` if `python` is not recognised.
@@ -52,7 +52,7 @@ templates/       base.html (navbar, flash alerts), macros.html (status badges, d
 static/style.css brand colour #1f3b64, status badge colours, print styles
 tests/test_grading.py  unit tests for grading.py (BVA, EP, decision table)
 tests/test_app.py      integration/system tests via Flask test client (temp SQLite per test)
-docs/            the SRS .docx
+docs/            SRS.md (the working SRS), the original SRS .docx, PROGRESS.md (change log + to-do; update it with every change)
 README.md        run instructions, demo accounts, a 5-minute demo script
 ```
 
@@ -153,13 +153,15 @@ Non-functional requirements (SRS section 6):
 
 ## Tests and traceability
 
-There are **117 automated tests, all passing**:
+There are **127 automated tests, all passing**:
 - `test_grading.py`: every grade cut-off (22 values), invalid totals, component limits, rounding, GPA/CGPA, status decision table rules R1–R4, semester ordering.
 - `test_app.py`:
   - login (valid, wrong password, unknown email) and redirects
   - 403 per role, and a teacher opening another teacher's course
   - course credit hours BVA (0, 1, 4, 5, x), duplicate code and roll number, invalid email
+  - offering create, duplicate offering, semester format (5 values), course/teacher required
   - offering delete (allowed when empty, blocked with enrollments), course delete removes its empty offerings
+  - teacher delete (blocked while assigned, allowed once free)
   - enrollment: enroll, none selected, no duplicates, remove, enroll and remove locked after publishing
   - transcript: student view, hidden before publishing, semester order and CGPA, admin view, 404, 403 for students
   - valid and invalid marks (nothing saved on error), submit with missing marks
@@ -167,7 +169,6 @@ There are **117 automated tests, all passing**:
   - students isolated from each other, change password
 
 Requirements **not yet covered by automated tests** (manual tests listed in the SRS):
-- REQ-05: create offering, duplicate offering, delete an assigned teacher (offering delete is automated)
 - REQ-15: printing from the browser (the page content is automated)
 
 Adding automated tests for these is a good next task.
@@ -214,7 +215,7 @@ Adding automated tests for these is a good next task.
 - Done:
   - working system
   - SRS v1.0
-  - 117 passing tests
+  - 127 passing tests
   - README with run steps and a demo script
 - Before submission:
   - fill in the SRS title page (university logo, instructor name, group member names)

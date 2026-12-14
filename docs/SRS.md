@@ -389,7 +389,7 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 
 ## 9.0 Verification and Traceability
 
-Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **117 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
+Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **127 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
 
 | Req. | Verified by | Technique |
 |---|---|---|
@@ -397,7 +397,7 @@ Each requirement is verified by automated PyTest tests (tests/test_grading.py fo
 | REQ-02 | test_login_success_redirects_to_role_dashboard | System test |
 | REQ-03 | test_duplicate_roll_number_rejected, test_invalid_email_rejected | EP, negative testing |
 | REQ-04 | test_course_credit_hours_boundaries (0,1,4,5,x), test_duplicate_course_code_rejected, test_cannot_delete_course_with_enrollments, test_delete_course_also_deletes_its_empty_offerings | BVA, negative testing |
-| REQ-05 | test_delete_offering_without_enrollments, test_cannot_delete_offering_with_enrollments; manual test: create offering, duplicate offering, delete assigned teacher | Negative testing, use-case testing |
+| REQ-05 | test_admin_creates_offering, test_duplicate_offering_rejected, test_offering_semester_format_rejected (5 values), test_offering_requires_course_and_teacher, test_delete_offering_without_enrollments, test_cannot_delete_offering_with_enrollments, test_cannot_delete_assigned_teacher, test_delete_unassigned_teacher | EP, negative testing, use-case testing |
 | REQ-06 | test_admin_enrolls_students, test_enroll_with_no_students_selected, test_enrolling_twice_creates_no_duplicate, test_admin_removes_student, test_cannot_enroll_after_publish, test_cannot_remove_student_after_publish | State-based testing, negative testing |
 | REQ-07 | test_teacher_cannot_open_other_teachers_course | Security / access testing |
 | REQ-08 | test_valid_marks_saved_and_graded | System test |
