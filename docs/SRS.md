@@ -157,8 +157,8 @@ Priority uses MoSCoW: **Must** requirements are needed for the system to be acce
 | ID | Requirement | Priority |
 |---|---|---|
 | REQ-03 | The Admin shall add, edit and delete students (name, email, roll number, current semester 1 to 8, password). Email and roll number must be unique. A student with published results cannot be deleted. | Must |
-| REQ-04 | The Admin shall add, edit and delete courses (code, title, credit hours 1 to 4). Course codes must be unique. A course with enrolled students cannot be deleted. | Must |
-| REQ-05 | The Admin shall add, edit and delete teachers, and create course offerings by choosing a course, a teacher and a semester (format "Fall 2026"). The same course cannot be offered twice in one semester. A teacher assigned to an offering cannot be deleted. | Must |
+| REQ-04 | The Admin shall add, edit and delete courses (code, title, credit hours 1 to 4). Course codes must be unique. A course with enrolled students cannot be deleted. Deleting a course also deletes its offerings, which have no enrolled students at that point. | Must |
+| REQ-05 | The Admin shall add, edit and delete teachers (name, email, password), and create and delete course offerings. An offering is created by choosing a course, a teacher and a semester (format "Fall 2026"); it cannot be edited afterwards. The same course cannot be offered twice in one semester. A teacher assigned to an offering cannot be deleted, and an offering with enrolled students cannot be deleted. | Must |
 | REQ-06 | The Admin shall enroll students in an offering and remove them. Enrollments cannot change after the offering's results are published. | Must |
 
 ### 3.3 Teacher: Marks Entry
