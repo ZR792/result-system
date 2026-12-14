@@ -12,7 +12,8 @@ SRMS is a Flask web app with three roles:
 It was chosen because every rule has an exact expected output, which makes it ideal for boundary value analysis, equivalence partitioning, decision tables, state transition testing and white-box testing.
 
 **The main documents:**
-- **SRS:** `docs/SRS - Student Result Management System.docx` (13 pages, IEEE 830 style). **The SRS is the contract.** Code, SRS and tests must stay in sync (see "Rules for changes").
+- **SRS:** `docs/SRS.md` is the working copy (IEEE 830 style). **The SRS is the contract.** Code, SRS and tests must stay in sync (see "Rules for changes"). `docs/SRS - Student Result Management System.docx` is the original Word version (v1.0, 13 pages); it has not been updated since the conversion to Markdown.
+- **Progress log:** `docs/PROGRESS.md` records every change and the to-do list. Update it with each change.
 - **Testing profile:** still to be written. It should reuse the requirement IDs below.
 
 ## Run it
@@ -221,7 +222,7 @@ Adding automated tests for these is a good next task.
   - README with run steps and a demo script
 - Before submission:
   - fill in the SRS title page (university logo, instructor name, group member names)
-  - if SRS content moves, recheck the static page numbers in its table of contents
+  - if the Word SRS is brought up to date, recheck the static page numbers in its table of contents
 - To do: **testing profile document**. Suggested contents:
   - test plan
   - test design: EP, BVA, decision table, state transition diagram, and a control flow graph with cyclomatic complexity for `get_grade` / `calculate_gpa`
