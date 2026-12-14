@@ -226,6 +226,73 @@ def test_delete_unassigned_teacher(client, app):
         assert db.session.get(User, i["t2"]) is None
 
 
+def test_admin_adds_teacher_who_can_log_in(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/teachers/new", data={
+        "name": "Teacher Three", "email": "T3@Test.com", "password": "teacher123"},
+        follow_redirects=True)
+    assert b"Teacher saved" in r.data
+    with app.app_context():
+        t = User.query.filter_by(email="t3@test.com").first()      # email stored lower-case
+        assert t is not None and t.role == "teacher" and t.name == "Teacher Three"
+    client.get("/logout")
+    assert b"My courses" in login(client, "t3@test.com", "teacher123").data
+
+
+@pytest.mark.parametrize("form, message", [
+    ({"name": "", "email": "t3@test.com", "password": "teacher123"}, b"Name is required"),
+    ({"name": "T3", "email": "not-an-email", "password": "teacher123"}, b"Enter a valid email"),
+    ({"name": "T3", "email": "t1@test.com", "password": "teacher123"}, b"Email already exists"),
+    ({"name": "T3", "email": "t3@test.com", "password": ""}, b"Password must be at least 8 characters"),
+    ({"name": "T3", "email": "t3@test.com", "password": "1234567"}, b"Password must be at least 8 characters"),
+])
+def test_add_teacher_validation(client, app, form, message):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/teachers/new", data=form, follow_redirects=True)
+    assert message in r.data
+    with app.app_context():
+        assert User.query.filter_by(role="teacher").count() == 2
+
+
+def test_admin_edits_teacher_keeps_password(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post(f"/admin/teachers/{i['t1']}/edit", data={
+        "name": "Teacher One Renamed", "email": "t1@test.com", "password": ""},
+        follow_redirects=True)
+    assert b"Teacher saved" in r.data
+    with app.app_context():
+        assert db.session.get(User, i["t1"]).name == "Teacher One Renamed"
+    client.get("/logout")
+    assert b"My courses" in login(client, "t1@test.com", "teacher123").data
+
+
+def test_admin_changes_teacher_password(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    client.post(f"/admin/teachers/{i['t1']}/edit", data={
+        "name": "Teacher One", "email": "t1@test.com", "password": "newpass123"})
+    client.get("/logout")
+    assert b"Invalid email or password" in login(client, "t1@test.com", "teacher123").data
+    assert b"My courses" in login(client, "t1@test.com", "newpass123").data
+
+
+def test_edit_teacher_to_existing_email_rejected(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post(f"/admin/teachers/{i['t1']}/edit", data={
+        "name": "Teacher One", "email": "t2@test.com", "password": ""}, follow_redirects=True)
+    assert b"Email already exists" in r.data
+    with app.app_context():
+        assert db.session.get(User, i["t1"]).email == "t1@test.com"
+
+
+def test_edit_teacher_url_rejects_non_teacher(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    assert client.get(f"/admin/teachers/{i['s1']}/edit").status_code == 404
+
+
 # ---- REQ-06 enrollment --------------------------------------------------------
 def publish_offering_1(client, app):
     submit_all(client, app)
@@ -516,3 +583,4 @@ def test_change_password_min_length(client):
     login(client, "s1@test.com", "student123")
     r = client.post("/change-password", data={"old_password": "student123", "new_password": "short"})
     assert b"Password must be at least 8 characters" in r.data
+
