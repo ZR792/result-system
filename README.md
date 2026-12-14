@@ -30,7 +30,7 @@ Bootstrap loads from a CDN, so the pages look plain without internet; everything
 3. **Student (student3@test.com, Hamza):** SE301 total 49 is an F with CGPA above 2.00, so the status is **Warning**.
 4. **Student (student10@test.com, Areeba):** CGPA below 2.00, so the status is **Probation**.
 5. **Security:** while logged in as a student, open `/admin`, which returns **403 Access denied**.
-6. **Tests:** run `pytest -v` (102 automated tests).
+6. **Tests:** run `pytest -v` (105 automated tests).
 
 ## Run the tests
 
