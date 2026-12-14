@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from 'macros.html' import standing_badge %}
+{% block title %}My results{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My results</h1>
+{% for sem in record %}
+<div class="card mb-3"><div class="card-body">
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h2 class="h5 mb-0">{{ sem.semester }}</h2>
+<div>GPA <strong>{{ '%.2f'|format(sem.gpa) }}</strong> · CGPA <strong>{{ '%.2f'|format(sem.cgpa) }}</strong> · {{ standing_badge(sem.status) }}</div></div>
+<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Course</th><th>Cr</th>{% for c in COMPONENTS %}<th>{{ COMPONENT_LABEL[c] }}</th>{% endfor %}<th>Total</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+{% for r in sem.courses %}<tr><td>{{ r.code }} – {{ r.title }}</td><td>{{ r.ch }}</td>{% for c in COMPONENTS %}<td>{{ '%g'|format(r.mark[c]) }}</td>{% endfor %}
+<td>{{ r.mark.total }}</td><td>{{ r.mark.grade }}</td><td>{{ '%.2f'|format(r.mark.grade_points) }}</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% else %}<div class="alert alert-info">No published results yet.</div>{% endfor %}
+{% endblock %}

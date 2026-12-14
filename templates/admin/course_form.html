@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if course else 'Add' }} course{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px"><div class="card-body">
+<h1 class="h4 mb-3">{{ 'Edit' if course else 'Add' }} course</h1>
+<form method="post">
+  <div class="row"><div class="col-5 mb-3"><label class="form-label">Course code</label><input class="form-control" name="code" value="{{ form.get('code','') }}" required></div>
+  <div class="col-7 mb-3"><label class="form-label">Credit hours (1–4)</label><input class="form-control" name="credit_hours" type="number" min="1" max="4" value="{{ form.get('credit_hours','') }}" required></div></div>
+  <div class="mb-3"><label class="form-label">Course title</label><input class="form-control" name="title" value="{{ form.get('title','') }}" required></div>
+  <button class="btn btn-primary">Save</button> <a class="btn btn-link" href="{{ url_for('admin_courses') }}">Cancel</a>
+</form></div></div>
+{% endblock %}

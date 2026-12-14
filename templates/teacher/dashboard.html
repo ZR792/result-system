@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from 'macros.html' import status_badge %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My courses</h1>
+<div class="row g-3">
+{% for o in offerings %}
+<div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body d-flex flex-column">
+  <div class="d-flex justify-content-between"><span class="text-muted small">{{ o.semester }}</span>{{ status_badge(o.result_status) }}</div>
+  <h2 class="h5 mt-2 mb-1">{{ o.course.code }}</h2><p class="mb-2">{{ o.course.title }}</p>
+  <p class="text-muted small">{{ o.course.credit_hours }} credit hours · {{ o.enrollments|length }} students</p>
+  <a class="btn btn-{{ 'primary' if o.result_status == 'draft' else 'outline-secondary' }} mt-auto" href="{{ url_for('teacher_marks', oid=o.id) }}">{{ 'Enter marks' if o.result_status == 'draft' else 'View marks' }}</a>
+</div></div></div>
+{% else %}<p class="text-muted">No courses are assigned to you yet.</p>{% endfor %}
+</div>
+{% endblock %}

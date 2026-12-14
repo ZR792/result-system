@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% from 'macros.html' import status_badge %}
+{% block title %}Marks – {{ offering.course.code }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('teacher_dashboard') }}" class="small">&larr; My courses</a>
+<div class="d-flex justify-content-between align-items-center my-2 flex-wrap gap-2">
+  <div><h1 class="h3 mb-0">{{ offering.course.code }} – {{ offering.course.title }}</h1>
+  <div class="text-muted">{{ offering.semester }} · {{ offering.course.credit_hours }} credit hours · {{ status_badge(offering.result_status) }}</div></div>
+</div>
+{% if locked %}<div class="alert alert-secondary">These results are {{ offering.result_status }} and locked. Contact the admin if a correction is needed.</div>{% endif %}
+<form method="post" id="marks-form" novalidate>
+<div class="card"><div class="card-body p-0 table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Roll no.</th><th>Name</th>{% for c in COMPONENTS %}<th>{{ COMPONENT_LABEL[c] }}<div class="small text-muted fw-normal">0–{{ COMPONENT_MAX[c] }}</div></th>{% endfor %}<th>Total</th><th>Grade</th></tr></thead><tbody>
+{% for e in enrollments %}{% set v = values[e.id] %}
+<tr class="mark-row {{ 'row-error' if errors.get(e.id) }}">
+<td>{{ e.student.roll_no }}</td><td>{{ e.student.user.name }}
+  {% if errors.get(e.id) %}<div class="small text-danger">{{ errors[e.id]|join('; ') }}</div>{% endif %}</td>
+{% for c in COMPONENTS %}<td><input class="form-control form-control-sm marks-input" name="{{ c }}_{{ e.id }}" value="{{ v[c] }}" data-max="{{ COMPONENT_MAX[c] }}" inputmode="decimal" {{ 'disabled' if locked }}></td>{% endfor %}
+<td class="total fw-semibold">–</td><td class="grade">–</td></tr>
+{% else %}<tr><td colspan="8" class="text-center text-muted py-4">No students are enrolled in this course.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% if not locked %}<div class="d-flex gap-2 mt-3">
+  <button class="btn btn-outline-primary" name="action" value="save">Save draft</button>
+  <button class="btn btn-primary" name="action" value="submit" onclick="return confirm('Submit results to admin? You will not be able to edit them afterwards.')">Submit results</button>
+</div>{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+// Live preview only; the server recalculates and is the source of truth.
+const SCALE = {{ scale|tojson }};
+function preview(row) {
+  const inputs = row.querySelectorAll('input');
+  let sum = 0, filled = 0, bad = false;
+  inputs.forEach(i => {
+    const t = i.value.trim(), n = Number(t), max = Number(i.dataset.max);
+    i.classList.remove('is-invalid');
+    if (t === '') return;
+    if (!Number.isFinite(n) || n < 0 || n > max) { i.classList.add('is-invalid'); bad = true; return; }
+    sum += n; filled++;
+  });
+  const totalCell = row.querySelector('.total'), gradeCell = row.querySelector('.grade');
+  if (bad || filled < inputs.length) { totalCell.textContent = '–'; gradeCell.textContent = '–'; return; }
+  const total = Math.floor(Math.round(sum * 100) / 100 + 0.5);
+  totalCell.textContent = total;
+  gradeCell.textContent = SCALE.find(s => total >= s[0])[1];
+}
+document.querySelectorAll('.mark-row').forEach(row => {
+  row.querySelectorAll('input').forEach(i => i.addEventListener('input', () => preview(row)));
+  preview(row);
+});
+</script>
+{% endblock %}

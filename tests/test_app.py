@@ -1,0 +1,247 @@
+"""Integration / system tests through the web layer (Flask test client)."""
+import os
+import sys
+
+import pytest
+from werkzeug.security import generate_password_hash
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import create_app  # noqa: E402
+from models import Course, Enrollment, Offering, Student, User, db  # noqa: E402
+
+
+@pytest.fixture()
+def app(tmp_path):
+    app = create_app({"TESTING": True,
+                      "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'test.db'}"})
+    with app.app_context():
+        t1 = User(name="Teacher One", email="t1@test.com", role="teacher",
+                  password_hash=generate_password_hash("teacher123"))
+        t2 = User(name="Teacher Two", email="t2@test.com", role="teacher",
+                  password_hash=generate_password_hash("teacher123"))
+        s_user = User(name="Student One", email="s1@test.com", role="student",
+                      password_hash=generate_password_hash("student123"))
+        s2_user = User(name="Student Two", email="s2@test.com", role="student",
+                       password_hash=generate_password_hash("student123"))
+        s1 = Student(user=s_user, roll_no="SE-001", current_semester=5)
+        s2 = Student(user=s2_user, roll_no="SE-002", current_semester=5)
+        course = Course(code="SE301", title="SVV", credit_hours=3)
+        other = Course(code="CS201", title="DS", credit_hours=4)
+        o1 = Offering(course=course, teacher=t1, semester="Fall 2026")
+        o2 = Offering(course=other, teacher=t2, semester="Fall 2026")
+        db.session.add_all([t1, t2, s1, s2, course, other, o1, o2,
+                            Enrollment(student=s1, offering=o1),
+                            Enrollment(student=s2, offering=o1)])
+        db.session.commit()
+    yield app
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+def login(client, email, password):
+    return client.post("/login", data={"email": email, "password": password},
+                       follow_redirects=True)
+
+
+def marks_form(app, rows, action="save"):
+    """rows: {roll_no: (quiz, assignment, midterm, final)}"""
+    data = {"action": action}
+    with app.app_context():
+        for enr in Enrollment.query.all():
+            vals = rows.get(enr.student.roll_no)
+            if enr.offering.course.code != "SE301":
+                continue
+            for comp, v in zip(["quiz", "assignment", "midterm", "final"], vals or ("", "", "", "")):
+                data[f"{comp}_{enr.id}"] = str(v)
+    return data
+
+
+# ---- REQ-01 / REQ-02 login ----------------------------------------------------
+def test_login_success_redirects_to_role_dashboard(client):
+    r = login(client, "t1@test.com", "teacher123")
+    assert b"My courses" in r.data
+
+
+def test_login_wrong_password(client):
+    r = login(client, "t1@test.com", "wrong-pass")
+    assert b"Invalid email or password" in r.data
+
+
+def test_login_unknown_email(client):
+    r = login(client, "nobody@test.com", "teacher123")
+    assert b"Invalid email or password" in r.data
+
+
+def test_pages_require_login(client):
+    r = client.get("/admin")
+    assert r.status_code == 302 and "/login" in r.location
+
+
+# ---- REQ-16 role-based access -------------------------------------------------
+@pytest.mark.parametrize("email, password, url", [
+    ("s1@test.com", "student123", "/admin"),
+    ("s1@test.com", "student123", "/teacher"),
+    ("t1@test.com", "teacher123", "/admin/students"),
+    ("t1@test.com", "teacher123", "/student"),
+    ("admin@test.com", "admin123", "/teacher"),
+])
+def test_wrong_role_gets_403(client, email, password, url):
+    login(client, email, password)
+    r = client.get(url)
+    assert r.status_code == 403 and b"Access denied" in r.data
+
+
+def test_teacher_cannot_open_other_teachers_course(client):
+    login(client, "t1@test.com", "teacher123")
+    assert client.get("/teacher/offerings/2/marks").status_code == 403
+
+
+# ---- REQ-04 course validation -------------------------------------------------
+@pytest.mark.parametrize("ch, ok", [("0", False), ("1", True), ("4", True), ("5", False), ("x", False)])
+def test_course_credit_hours_boundaries(client, app, ch, ok):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/courses/new", data={"code": "NEW1", "title": "New", "credit_hours": ch},
+                    follow_redirects=True)
+    with app.app_context():
+        assert (Course.query.filter_by(code="NEW1").first() is not None) == ok
+    if not ok:
+        assert b"Credit hours must be between 1 and 4" in r.data
+
+
+def test_duplicate_course_code_rejected(client):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/courses/new", data={"code": "se301", "title": "Dup", "credit_hours": "3"},
+                    follow_redirects=True)
+    assert b"Course code already exists" in r.data
+
+
+def test_cannot_delete_course_with_enrollments(client):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/courses/1/delete", follow_redirects=True)
+    assert b"Cannot delete a course with enrolled students" in r.data
+
+
+# ---- REQ-03 student validation ------------------------------------------------
+def test_duplicate_roll_number_rejected(client):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/new", data={
+        "name": "X", "email": "x@test.com", "roll_no": "SE-001",
+        "current_semester": "3", "password": "password1"}, follow_redirects=True)
+    assert b"Roll number already exists" in r.data
+
+
+def test_invalid_email_rejected(client):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/new", data={
+        "name": "X", "email": "not-an-email", "roll_no": "SE-099",
+        "current_semester": "3", "password": "password1"}, follow_redirects=True)
+    assert b"Enter a valid email" in r.data
+
+
+# ---- REQ-08 / REQ-09 / REQ-10 marks entry -------------------------------------
+def test_valid_marks_saved_and_graded(client, app):
+    login(client, "t1@test.com", "teacher123")
+    client.post("/teacher/offerings/1/marks",
+                data=marks_form(app, {"SE-001": (8.5, 8, 28, 40), "SE-002": (5, 5, 15, 24)}))
+    with app.app_context():
+        m1 = Student.query.filter_by(roll_no="SE-001").first().enrollments[0].mark
+        m2 = Student.query.filter_by(roll_no="SE-002").first().enrollments[0].mark
+        assert (m1.total, m1.grade, m1.grade_points) == (85, "A", 4.0)
+        assert (m2.total, m2.grade) == (49, "F")
+
+
+@pytest.mark.parametrize("row, message", [
+    ((10, 10, 31, 50), b"Midterm marks must be between 0 and 30"),
+    ((11, 10, 30, 50), b"Quiz marks must be between 0 and 10"),
+    ((-1, 10, 30, 50), b"Quiz marks must be between 0 and 10"),
+    ((10, 10, 30, "abc"), b"Enter a number"),
+    ((10, "", 30, 50), b"Enter a number"),
+])
+def test_invalid_marks_rejected_nothing_saved(client, app, row, message):
+    login(client, "t1@test.com", "teacher123")
+    r = client.post("/teacher/offerings/1/marks",
+                    data=marks_form(app, {"SE-001": row, "SE-002": (5, 5, 15, 24)}))
+    assert message in r.data and b"nothing was saved" in r.data
+    with app.app_context():
+        assert all(e.mark is None for e in Enrollment.query.all())
+
+
+def test_submit_requires_all_students(client):
+    login(client, "t1@test.com", "teacher123")
+    r = client.post("/teacher/offerings/1/marks",
+                    data={"action": "submit", "quiz_1": "10", "assignment_1": "10",
+                          "midterm_1": "30", "final_1": "50"})
+    assert b"Enter marks for all students before submitting" in r.data
+
+
+# ---- REQ-13 / REQ-14 result lifecycle -----------------------------------------
+def submit_all(client, app):
+    login(client, "t1@test.com", "teacher123")
+    client.post("/teacher/offerings/1/marks",
+                data=marks_form(app, {"SE-001": (10, 10, 30, 50), "SE-002": (5, 5, 15, 24)}, "submit"))
+    client.get("/logout")
+
+
+def test_lifecycle_draft_submitted_published(client, app):
+    submit_all(client, app)
+    with app.app_context():
+        assert db.session.get(Offering, 1).result_status == "submitted"
+    # student cannot see it yet
+    login(client, "s1@test.com", "student123")
+    assert b"No published results yet" in client.get("/student").data
+    client.get("/logout")
+    # admin publishes
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/1/publish")
+    client.get("/logout")
+    with app.app_context():
+        assert db.session.get(Offering, 1).result_status == "published"
+    login(client, "s1@test.com", "student123")
+    page = client.get("/student").data
+    assert b"4.00" in page and b"Good Standing" in page
+
+
+def test_teacher_cannot_edit_after_submit(client, app):
+    submit_all(client, app)
+    login(client, "t1@test.com", "teacher123")
+    r = client.post("/teacher/offerings/1/marks",
+                    data=marks_form(app, {"SE-001": (0, 0, 0, 0), "SE-002": (0, 0, 0, 0)}),
+                    follow_redirects=True)
+    assert b"Results are locked and cannot be edited" in r.data
+    with app.app_context():
+        assert Student.query.filter_by(roll_no="SE-001").first().enrollments[0].mark.total == 100
+
+
+def test_cannot_publish_a_draft(client):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings/1/publish", follow_redirects=True)
+    assert b"Only submitted results can be published" in r.data
+
+
+def test_send_back_returns_to_draft(client, app):
+    submit_all(client, app)
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/1/send-back")
+    with app.app_context():
+        assert db.session.get(Offering, 1).result_status == "draft"
+
+
+def test_student_sees_only_own_results_and_status(client, app):
+    submit_all(client, app)
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/1/publish")
+    client.get("/logout")
+    login(client, "s2@test.com", "student123")
+    page = client.get("/student/results").data
+    assert b"Probation" in page          # 49 -> F, GPA 0.00 -> CGPA < 2.00
+    assert b"Student One" not in page
+
+
+# ---- change password ----------------------------------------------------------
+def test_change_password_min_length(client):
+    login(client, "s1@test.com", "student123")
+    r = client.post("/change-password", data={"old_password": "student123", "new_password": "short"})
+    assert b"Password must be at least 8 characters" in r.data

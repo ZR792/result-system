@@ -1,0 +1,11 @@
+{% macro status_badge(s) -%}
+<span class="badge status-{{ s }} text-capitalize">{{ s }}</span>
+{%- endmacro %}
+{% macro standing_badge(s) -%}
+<span class="badge {{ 'st-good' if s == 'Good Standing' else ('st-warning' if s == 'Warning' else 'st-probation') }}">{{ s }}</span>
+{%- endmacro %}
+{% macro delete_button(action, label='Delete', confirm='Are you sure?') -%}
+<form method="post" action="{{ action }}" class="d-inline" onsubmit="return confirm('{{ confirm }}')">
+  <button class="btn btn-sm btn-outline-danger">{{ label }}</button>
+</form>
+{%- endmacro %}

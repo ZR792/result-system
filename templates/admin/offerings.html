@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'macros.html' import status_badge, delete_button %}
+{% block title %}Course offerings{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Course offerings</h1>
+<div class="card mb-4"><div class="card-body">
+<h2 class="h6 text-muted text-uppercase">New offering</h2>
+<form method="post" class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Course</label><select class="form-select" name="course_id" required><option value="">Select…</option>
+    {% for c in courses %}<option value="{{ c.id }}">{{ c.code }} – {{ c.title }} ({{ c.credit_hours }} cr)</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Teacher</label><select class="form-select" name="teacher_id" required><option value="">Select…</option>
+    {% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Semester</label><input class="form-control" name="semester" placeholder="Fall 2026" required></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Create</button></div>
+</form></div></div>
+<div class="card"><div class="card-body p-0"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Semester</th><th>Course</th><th>Teacher</th><th>Students</th><th>Result</th><th></th></tr></thead><tbody>
+{% for o in offerings %}
+<tr><td>{{ o.semester }}</td><td>{{ o.course.code }} – {{ o.course.title }}</td><td>{{ o.teacher.name }}</td><td>{{ o.enrollments|length }}</td><td>{{ status_badge(o.result_status) }}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_offering_detail', oid=o.id) }}">Manage</a>
+{{ delete_button(url_for('admin_offering_delete', oid=o.id)) }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-center text-muted py-4">No offerings yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from 'macros.html' import status_badge %}
+{% block title %}Results review{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Results review</h1>
+<p class="text-muted">Draft → Submitted (by teacher) → Published (by admin). Published results are locked.</p>
+<div class="card"><div class="card-body p-0"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Course</th><th>Semester</th><th>Teacher</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in offerings %}
+<tr><td>{{ o.course.code }} – {{ o.course.title }}</td><td>{{ o.semester }}</td><td>{{ o.teacher.name }}</td><td>{{ status_badge(o.result_status) }}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_offering_detail', oid=o.id) }}">View marks</a>
+{% if o.result_status == 'submitted' %}
+<form method="post" action="{{ url_for('admin_send_back', oid=o.id) }}" class="d-inline"><button class="btn btn-sm btn-outline-warning">Send back</button></form>
+<form method="post" action="{{ url_for('admin_publish', oid=o.id) }}" class="d-inline"><button class="btn btn-sm btn-success">Publish</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No offerings yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

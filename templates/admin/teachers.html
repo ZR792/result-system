@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from 'macros.html' import delete_button %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Teachers</h1>
+<a class="btn btn-primary" href="{{ url_for('admin_teacher_form') }}">+ Add teacher</a></div>
+<div class="card"><div class="card-body p-0"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Name</th><th>Email</th><th>Courses assigned</th><th></th></tr></thead><tbody>
+{% for t in teachers %}
+<tr><td>{{ t.name }}</td><td>{{ t.email }}</td><td>{% for o in t.offerings %}<span class="badge bg-secondary me-1">{{ o.course.code }} · {{ o.semester }}</span>{% else %}<span class="text-muted">None</span>{% endfor %}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_teacher_form', tid=t.id) }}">Edit</a>
+{{ delete_button(url_for('admin_teacher_delete', tid=t.id)) }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-center text-muted py-4">No teachers yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from 'macros.html' import standing_badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Welcome, {{ student.user.name }}</h1>
+<p class="text-muted">Roll no. {{ student.roll_no }} · Semester {{ student.current_semester }}</p>
+{% if latest %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Latest GPA ({{ latest.semester }})</div><div class="stat">{{ '%.2f'|format(latest.gpa) }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">CGPA</div><div class="stat">{{ '%.2f'|format(latest.cgpa) }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Academic status</div><div class="mt-2 fs-5">{{ standing_badge(latest.status) }}</div></div></div></div>
+</div>
+<div class="card"><div class="card-body">
+<h2 class="h5">{{ latest.semester }} results</h2>
+<table class="table mb-0"><thead><tr><th>Course</th><th>Credit hours</th><th>Total</th><th>Grade</th></tr></thead><tbody>
+{% for r in latest.courses %}<tr><td>{{ r.code }} – {{ r.title }}</td><td>{{ r.ch }}</td><td>{{ r.mark.total }}</td><td>{{ r.mark.grade }}</td></tr>{% endfor %}
+</tbody></table>
+<a class="btn btn-outline-primary mt-3" href="{{ url_for('student_results') }}">See all semesters</a>
+</div></div>
+{% else %}
+<div class="alert alert-info">No published results yet. They will appear here once the admin publishes them.</div>
+{% endif %}
+{% endblock %}
