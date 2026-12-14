@@ -1,0 +1,45 @@
+# SRMS Progress Log
+
+Tracks every change to the project and what is still to do. Add an entry with each change, newest first, and keep the status and to-do lists current.
+
+## Current status
+
+- **Automated tests:** 127, all passing (`pytest -v`)
+- **SRS:** [SRS.md](SRS.md) is the working copy. The original Word file is now **out of date** (see To do).
+- **Repository:** https://github.com/ZR792/result-system (private, branch `main`)
+- **Requirements still tested manually:** REQ-15, printing from the browser only
+
+## To do
+
+- [ ] Write the **testing profile** document:
+  - test plan
+  - test design: EP, BVA, decision table, state transition diagram, and a control flow graph with cyclomatic complexity for `get_grade` / `calculate_gpa`
+  - test cases with expected / actual / status
+  - bug log
+  - RTM (start from SRS section 9)
+  - pytest results screenshot
+  - test summary report
+- [ ] Fill in the SRS title page: university logo, instructor name, group member names
+- [ ] Bring the SRS .docx up to date with SRS.md, or decide that SRS.md replaces it
+- [ ] SRS section 4.1 names only green and red alerts; the app also uses blue (info) and yellow (warning)
+- [ ] `grading.py` docstring points to SRS section 3.3 for business rules; they are in 3.6
+- [ ] Update the "main documents" list in `docs/CLAUDE.md`; it still names the .docx as the SRS
+- [ ] Gaps in automated tests:
+  - REQ-03: semester limits 1–8, and blocking deletion of a student with published results
+  - REQ-05: adding and editing a teacher
+  - Most section 7 error messages are not asserted by any test
+
+## Change log
+
+### 2026-12-14
+
+- **Added REQ-05 tests (10):** create offering, duplicate offering, semester format (5 invalid values), course and teacher required, delete assigned teacher (blocked), delete free teacher. REQ-05 has no manual-only tests left. Updated SRS section 9 and the test count to 127. Created this progress file.
+- **Added REQ-15 transcript tests (6):** student view, hidden before publishing, semester order and CGPA across semesters, admin view of any student, 404 for an unknown student, 403 for a student opening the admin URL. Printing stays a manual test. Test count 117.
+- **Added REQ-06 enrollment tests (6):** enroll, none selected, no duplicate enrollment, remove, enroll and remove locked after publishing. Test count 111.
+- **Added offering and course delete tests (3):** delete an empty offering, block deleting an offering with students, deleting a course removes its empty offerings. Test count 105.
+- **Updated REQ-04 and REQ-05** to match the code: deleting a course deletes its empty offerings; offerings can be deleted (not with students) but not edited; teachers have name, email and password.
+- **Removed the Co-Authored-By line** from all commits and force-pushed the rewritten history.
+- **Clarified BR-04:** a semester with no published courses is not shown and has no GPA; the calculation returns 0.00 for an empty list.
+- **Added the missing error messages to SRS section 7** (17 → 32 rows), each checked against the code.
+- **Converted the SRS** from Word to Markdown ([SRS.md](SRS.md)).
+- **Created the GitHub repository** and pushed the project. Added `.gitignore` (`app.db`, caches).
