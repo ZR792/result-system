@@ -2,7 +2,7 @@
 
 All business rules live here as plain functions (no Flask code), so they can be
 unit tested directly and used for control-flow / path-coverage analysis.
-SRS reference: section 3.3 (Business Rules), BR-01 to BR-07.
+SRS reference: section 3.6 (Business Rules), BR-01 to BR-07.
 """
 import math
 from decimal import Decimal, ROUND_HALF_UP
