@@ -152,6 +152,80 @@ def test_cannot_delete_offering_with_enrollments(client, app):
         assert Enrollment.query.filter_by(offering_id=1).count() == 2
 
 
+# ---- REQ-05 offering create and teacher delete --------------------------------
+def ids(app):
+    """Database ids of the fixture's courses and users, looked up by key."""
+    with app.app_context():
+        return {
+            "SE301": Course.query.filter_by(code="SE301").first().id,
+            "t1": User.query.filter_by(email="t1@test.com").first().id,
+            "t2": User.query.filter_by(email="t2@test.com").first().id,
+            "s1": User.query.filter_by(email="s1@test.com").first().id,
+        }
+
+
+def test_admin_creates_offering(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings", data={"course_id": i["SE301"], "teacher_id": i["t2"],
+                                              "semester": "spring 2027"}, follow_redirects=True)
+    assert b"Course offering created" in r.data
+    with app.app_context():
+        o = Offering.query.filter_by(course_id=i["SE301"], semester="Spring 2027").first()
+        assert o is not None and o.teacher_id == i["t2"] and o.result_status == "draft"
+
+
+def test_duplicate_offering_rejected(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings", data={"course_id": i["SE301"], "teacher_id": i["t2"],
+                                              "semester": "Fall 2026"}, follow_redirects=True)
+    assert b"This course is already offered in that semester" in r.data
+    with app.app_context():
+        assert Offering.query.filter_by(course_id=i["SE301"], semester="Fall 2026").count() == 1
+
+
+@pytest.mark.parametrize("semester", ["Autumn 2026", "Fall 26", "2026", "Fall2026", ""])
+def test_offering_semester_format_rejected(client, app, semester):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/offerings", data={"course_id": i["SE301"], "teacher_id": i["t2"],
+                                              "semester": semester}, follow_redirects=True)
+    assert b"Semester must look like" in r.data
+    with app.app_context():
+        assert Offering.query.count() == 2
+
+
+def test_offering_requires_course_and_teacher(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    # no course chosen, and a student's id given as the teacher
+    r = client.post("/admin/offerings", data={"course_id": "", "teacher_id": i["s1"],
+                                              "semester": "Spring 2027"}, follow_redirects=True)
+    assert b"Select a course" in r.data and b"Select a teacher" in r.data
+    with app.app_context():
+        assert Offering.query.count() == 2
+
+
+def test_cannot_delete_assigned_teacher(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    r = client.post(f"/admin/teachers/{i['t1']}/delete", follow_redirects=True)
+    assert b"Cannot delete a teacher assigned to a course offering" in r.data
+    with app.app_context():
+        assert db.session.get(User, i["t1"]) is not None
+
+
+def test_delete_unassigned_teacher(client, app):
+    i = ids(app)
+    login(client, "admin@test.com", "admin123")
+    client.post("/admin/offerings/2/delete")          # frees t2 (offering 2 has no students)
+    r = client.post(f"/admin/teachers/{i['t2']}/delete", follow_redirects=True)
+    assert b"Teacher deleted" in r.data
+    with app.app_context():
+        assert db.session.get(User, i["t2"]) is None
+
+
 # ---- REQ-06 enrollment --------------------------------------------------------
 def publish_offering_1(client, app):
     submit_all(client, app)
