@@ -21,7 +21,7 @@ It was chosen because every rule has an exact expected output, which makes it id
 pip install -r requirements.txt
 python seed.py        # deletes and recreates app.db with demo data
 python app.py         # http://127.0.0.1:5000 (debug mode)
-pytest -v             # 127 tests, all must pass
+pytest -v             # 136 tests, all must pass
 ```
 
 On Windows, use `py` instead of `python` if `python` is not recognised.
@@ -153,12 +153,13 @@ Non-functional requirements (SRS section 6):
 
 ## Tests and traceability
 
-There are **127 automated tests, all passing**:
+There are **136 automated tests, all passing**:
 - `test_grading.py`: every grade cut-off (22 values), invalid totals, component limits, rounding, GPA/CGPA, status decision table rules R1–R4, semester ordering.
 - `test_app.py`:
   - login (valid, wrong password, unknown email) and redirects
   - 403 per role, and a teacher opening another teacher's course
   - course credit hours BVA (0, 1, 4, 5, x), duplicate code and roll number, invalid email
+  - student semester BVA (0, 1, 8, 9, x, empty), edit keeps password, delete blocked with published results, delete removes user and enrollments
   - offering create, duplicate offering, semester format (5 values), course/teacher required
   - offering delete (allowed when empty, blocked with enrollments), course delete removes its empty offerings
   - teacher delete (blocked while assigned, allowed once free)
@@ -215,7 +216,7 @@ Adding automated tests for these is a good next task.
 - Done:
   - working system
   - SRS v1.0
-  - 127 passing tests
+  - 136 passing tests
   - README with run steps and a demo script
 - Before submission:
   - fill in the SRS title page (university logo, instructor name, group member names)
