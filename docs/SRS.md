@@ -252,7 +252,7 @@ CGPA uses the same formula over every published course in every semester up to a
 
 ### 4.1 User Interfaces
 
-All pages share a top navigation bar showing the user's name, role, a Change password button and Logout. Messages appear as coloured alerts at the top of the page: green for success, red for errors. Tables show an empty-state message when there is no data.
+All pages share a top navigation bar showing the user's name, role, a Change password button and Logout. Messages appear as coloured alerts at the top of the page: green for success, red for errors, blue for information (for example after logging out or sending results back to a teacher) and yellow for warnings (for example when no students were selected for enrollment). Alerts can be closed and are not printed. Tables show an empty-state message when there is no data.
 
 | Role | Page | Purpose |
 |---|---|---|
