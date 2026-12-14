@@ -223,7 +223,7 @@ Total = quiz + assignment + midterm + final, rounded to a whole number with 0.5 
 
 #### BR-04 Semester GPA
 
-GPA = Σ (grade points × credit hours) ÷ Σ credit hours, over the student's published courses in that semester, rounded to 2 decimal places (half up). A semester with no published courses has no GPA.
+GPA = Σ (grade points × credit hours) ÷ Σ credit hours, over the student's published courses in that semester, rounded to 2 decimal places (half up). A semester with no published courses is not shown to the student and has no GPA. If the calculation is given an empty list of courses, it returns 0.00 rather than failing.
 
 #### BR-05 CGPA
 
