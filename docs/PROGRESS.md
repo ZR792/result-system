@@ -4,7 +4,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ## Current status
 
-- **Automated tests:** 136, all passing (`pytest -v`)
+- **Automated tests:** 146, all passing (`pytest -v`)
 - **SRS:** [SRS.md](SRS.md) is the working copy. The original Word file is now **out of date** (see To do).
 - **Repository:** https://github.com/ZR792/result-system (private, branch `main`)
 - **Requirements still tested manually:** REQ-15, printing from the browser only
@@ -25,13 +25,13 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 - [ ] `grading.py` docstring points to SRS section 3.3 for business rules; they are in 3.6
 - [ ] Update the "main documents" list in `docs/CLAUDE.md`; it still names the .docx as the SRS
 - [ ] Gaps in automated tests:
-  - REQ-05: adding and editing a teacher
   - Most section 7 error messages are not asserted by any test
 
 ## Change log
 
 ### 2026-12-14
 
+- **Added teacher add/edit tests (10):** new teacher can log in (email stored lower-case); add validation for name, email format, duplicate email, missing and 7-character password; edit with blank password keeps it; admin changes a password; edit to another user's email is rejected; edit URL for a non-teacher gives 404. Updated SRS section 9 (REQ-05) and the test count to 146.
 - **Added REQ-03 tests (9):** semester boundaries (0, 1, 8, 9, x, empty), editing a student with a blank password keeps the old one, deleting a student with published results is blocked, deleting one without removes the user and enrollments. Updated SRS section 9 and the test count to 136.
 - **Added REQ-05 tests (10):** create offering, duplicate offering, semester format (5 invalid values), course and teacher required, delete assigned teacher (blocked), delete free teacher. REQ-05 has no manual-only tests left. Updated SRS section 9 and the test count to 127. Created this progress file.
 - **Added REQ-15 transcript tests (6):** student view, hidden before publishing, semester order and CGPA across semesters, admin view of any student, 404 for an unknown student, 403 for a student opening the admin URL. Printing stays a manual test. Test count 117.
