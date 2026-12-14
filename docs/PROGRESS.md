@@ -4,7 +4,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ## Current status
 
-- **Automated tests:** 146, all passing (`pytest -v`)
+- **Automated tests:** 152, all passing (`pytest -v`)
 - **SRS:** [SRS.md](SRS.md) is the working copy. The original Word file is now **out of date** (see To do).
 - **Repository:** https://github.com/ZR792/result-system (private, branch `main`)
 - **Requirements still tested manually:** REQ-15, printing from the browser only
@@ -24,13 +24,12 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 - [ ] SRS section 4.1 names only green and red alerts; the app also uses blue (info) and yellow (warning)
 - [ ] `grading.py` docstring points to SRS section 3.3 for business rules; they are in 3.6
 - [ ] Update the "main documents" list in `docs/CLAUDE.md`; it still names the .docx as the SRS
-- [ ] Gaps in automated tests:
-  - Most section 7 error messages are not asserted by any test
 
 ## Change log
 
 ### 2026-12-14
 
+- **Added section 7 error message tests (6):** course code and title required, roll number required, wrong current password, send back a draft, a blank quiz box in a partly filled row; tightened three tests to check the exact wording of the offering semester, blank-field and "Some marks are invalid" messages. Added `test_srs_section7_messages_exist_in_code`, which fails if section 7 lists a message the code no longer produces. Every section 7 message is now asserted. Test count 152.
 - **Added teacher add/edit tests (10):** new teacher can log in (email stored lower-case); add validation for name, email format, duplicate email, missing and 7-character password; edit with blank password keeps it; admin changes a password; edit to another user's email is rejected; edit URL for a non-teacher gives 404. Updated SRS section 9 (REQ-05) and the test count to 146.
 - **Added REQ-03 tests (9):** semester boundaries (0, 1, 8, 9, x, empty), editing a student with a blank password keeps the old one, deleting a student with published results is blocked, deleting one without removes the user and enrollments. Updated SRS section 9 and the test count to 136.
 - **Added REQ-05 tests (10):** create offering, duplicate offering, semester format (5 invalid values), course and teacher required, delete assigned teacher (blocked), delete free teacher. REQ-05 has no manual-only tests left. Updated SRS section 9 and the test count to 127. Created this progress file.

@@ -389,14 +389,14 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 
 ## 9.0 Verification and Traceability
 
-Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **146 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
+Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **152 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
 
 | Req. | Verified by | Technique |
 |---|---|---|
 | REQ-01 | test_login_success…, test_login_wrong_password, test_login_unknown_email | Equivalence partitioning |
 | REQ-02 | test_login_success_redirects_to_role_dashboard | System test |
-| REQ-03 | test_duplicate_roll_number_rejected, test_invalid_email_rejected, test_student_semester_boundaries (0,1,8,9,x,empty), test_admin_edits_student_keeps_password, test_cannot_delete_student_with_published_results, test_delete_student_without_published_results | BVA, EP, negative testing |
-| REQ-04 | test_course_credit_hours_boundaries (0,1,4,5,x), test_duplicate_course_code_rejected, test_cannot_delete_course_with_enrollments, test_delete_course_also_deletes_its_empty_offerings | BVA, negative testing |
+| REQ-03 | test_duplicate_roll_number_rejected, test_invalid_email_rejected, test_student_semester_boundaries (0,1,8,9,x,empty), test_admin_edits_student_keeps_password, test_cannot_delete_student_with_published_results, test_delete_student_without_published_results, test_roll_number_required | BVA, EP, negative testing |
+| REQ-04 | test_course_credit_hours_boundaries (0,1,4,5,x), test_duplicate_course_code_rejected, test_cannot_delete_course_with_enrollments, test_delete_course_also_deletes_its_empty_offerings, test_course_code_and_title_required | BVA, negative testing |
 | REQ-05 | test_admin_creates_offering, test_duplicate_offering_rejected, test_offering_semester_format_rejected (5 values), test_offering_requires_course_and_teacher, test_delete_offering_without_enrollments, test_cannot_delete_offering_with_enrollments, test_cannot_delete_assigned_teacher, test_delete_unassigned_teacher, test_admin_adds_teacher_who_can_log_in, test_add_teacher_validation (5 cases), test_admin_edits_teacher_keeps_password, test_admin_changes_teacher_password, test_edit_teacher_to_existing_email_rejected, test_edit_teacher_url_rejects_non_teacher | EP, BVA, negative testing, use-case testing |
 | REQ-06 | test_admin_enrolls_students, test_enroll_with_no_students_selected, test_enrolling_twice_creates_no_duplicate, test_admin_removes_student, test_cannot_enroll_after_publish, test_cannot_remove_student_after_publish | State-based testing, negative testing |
 | REQ-07 | test_teacher_cannot_open_other_teachers_course | Security / access testing |
@@ -405,11 +405,13 @@ Each requirement is verified by automated PyTest tests (tests/test_grading.py fo
 | REQ-10 | test_calculate_total, test_get_grade_boundaries (22 cut-off values) | BVA, white-box path coverage |
 | REQ-11 | test_gpa_* (6 tests), test_cgpa_uses_all_semesters | Unit testing |
 | REQ-12 | test_status_decision_table (R1–R4), test_student_sees_only_own_results_and_status | Decision table testing |
-| REQ-13 | test_lifecycle_draft_submitted_published, test_teacher_cannot_edit_after_submit, test_cannot_publish_a_draft, test_send_back_returns_to_draft, test_submit_requires_all_students | State transition testing |
+| REQ-13 | test_lifecycle_draft_submitted_published, test_teacher_cannot_edit_after_submit, test_cannot_publish_a_draft, test_send_back_returns_to_draft, test_cannot_send_back_a_draft, test_submit_requires_all_students | State transition testing |
 | REQ-14 | test_lifecycle_… (hidden before publish), test_student_sees_only_own_results_and_status | Security testing |
 | REQ-15 | test_student_transcript_shows_published_semester, test_transcript_hides_unpublished_results, test_transcript_orders_semesters_and_calculates_cgpa, test_admin_views_any_student_transcript, test_admin_transcript_unknown_student_is_404, test_student_cannot_open_admin_transcript; manual test: print the transcript from the browser | System test, security testing, use-case testing |
 | REQ-16 | test_wrong_role_gets_403 (5 cases), test_pages_require_login | Security / access testing |
-| REQ-17 | test_change_password_min_length | BVA |
+| REQ-17 | test_change_password_min_length, test_change_password_wrong_current_password | BVA, negative testing |
+
+Every message in section 7 is checked by at least one test above. In addition, test_srs_section7_messages_exist_in_code reads section 7 of this document and fails if any message listed there is no longer produced by the code, so the SRS and the code cannot drift apart unnoticed.
 
 ## 10.0 Appendix: Running the System
 

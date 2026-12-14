@@ -21,7 +21,7 @@ It was chosen because every rule has an exact expected output, which makes it id
 pip install -r requirements.txt
 python seed.py        # deletes and recreates app.db with demo data
 python app.py         # http://127.0.0.1:5000 (debug mode)
-pytest -v             # 146 tests, all must pass
+pytest -v             # 152 tests, all must pass
 ```
 
 On Windows, use `py` instead of `python` if `python` is not recognised.
@@ -153,7 +153,7 @@ Non-functional requirements (SRS section 6):
 
 ## Tests and traceability
 
-There are **146 automated tests, all passing**:
+There are **152 automated tests, all passing**:
 - `test_grading.py`: every grade cut-off (22 values), invalid totals, component limits, rounding, GPA/CGPA, status decision table rules R1–R4, semester ordering.
 - `test_app.py`:
   - login (valid, wrong password, unknown email) and redirects
@@ -167,7 +167,8 @@ There are **146 automated tests, all passing**:
   - transcript: student view, hidden before publishing, semester order and CGPA, admin view, 404, 403 for students
   - valid and invalid marks (nothing saved on error), submit with missing marks
   - full lifecycle, editing locked after submit, can't publish a draft, send back
-  - students isolated from each other, change password
+  - students isolated from each other, change password (too short, wrong current password)
+  - every SRS section 7 message is asserted; `test_srs_section7_messages_exist_in_code` fails if section 7 lists a message the code no longer produces
 
 Requirements **not yet covered by automated tests** (manual tests listed in the SRS):
 - REQ-15: printing from the browser (the page content is automated)
@@ -216,7 +217,7 @@ Adding automated tests for these is a good next task.
 - Done:
   - working system
   - SRS v1.0
-  - 146 passing tests
+  - 152 passing tests
   - README with run steps and a demo script
 - Before submission:
   - fill in the SRS title page (university logo, instructor name, group member names)
