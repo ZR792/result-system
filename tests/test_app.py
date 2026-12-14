@@ -306,6 +306,51 @@ def test_invalid_email_rejected(client):
     assert b"Enter a valid email" in r.data
 
 
+@pytest.mark.parametrize("sem, ok", [("0", False), ("1", True), ("8", True), ("9", False),
+                                     ("x", False), ("", False)])
+def test_student_semester_boundaries(client, app, sem, ok):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/new", data={
+        "name": "New Student", "email": "new@test.com", "roll_no": "SE-050",
+        "current_semester": sem, "password": "password1"}, follow_redirects=True)
+    with app.app_context():
+        assert (Student.query.filter_by(roll_no="SE-050").first() is not None) == ok
+    if not ok:
+        assert b"Semester must be between 1 and 8" in r.data
+
+
+def test_admin_edits_student_keeps_password(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/1/edit", data={
+        "name": "Student One Renamed", "email": "s1@test.com", "roll_no": "SE-001",
+        "current_semester": "6", "password": ""}, follow_redirects=True)
+    assert b"Student saved" in r.data
+    with app.app_context():
+        s = db.session.get(Student, 1)
+        assert (s.user.name, s.current_semester) == ("Student One Renamed", 6)
+    client.get("/logout")
+    assert b"Invalid email or password" not in login(client, "s1@test.com", "student123").data
+
+
+def test_cannot_delete_student_with_published_results(client, app):
+    publish_offering_1(client, app)
+    r = client.post("/admin/students/1/delete", follow_redirects=True)
+    assert b"Cannot delete a student with published results" in r.data
+    with app.app_context():
+        assert db.session.get(Student, 1) is not None
+        assert User.query.filter_by(email="s1@test.com").first() is not None
+
+
+def test_delete_student_without_published_results(client, app):
+    login(client, "admin@test.com", "admin123")
+    r = client.post("/admin/students/1/delete", follow_redirects=True)
+    assert b"Student deleted" in r.data
+    with app.app_context():
+        assert db.session.get(Student, 1) is None
+        assert User.query.filter_by(email="s1@test.com").first() is None
+        assert Enrollment.query.filter_by(student_id=1).count() == 0   # enrollments removed too
+
+
 # ---- REQ-08 / REQ-09 / REQ-10 marks entry -------------------------------------
 def test_valid_marks_saved_and_graded(client, app):
     login(client, "t1@test.com", "teacher123")
