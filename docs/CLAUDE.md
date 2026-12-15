@@ -14,6 +14,9 @@ It was chosen because every rule has an exact expected output, which makes it id
 **The main documents:**
 - **SRS:** `docs/SRS.md` is the working copy (IEEE 830 style). **The SRS is the contract.** Code, SRS and tests must stay in sync (see "Rules for changes"). `docs/SRS - Student Result Management System.docx` is the original Word version (v1.0, 13 pages); it has not been updated since the conversion to Markdown.
 - **Progress log:** `docs/PROGRESS.md` records every change and the to-do list. Update it with each change.
+- **Word copies:** `docs/SRS.docx` and `docs/TESTING_PROFILE.docx` are generated from the .md files; never edit them by hand. After changing either .md, regenerate:
+  `cd tools/md2docx && npm install && node md2docx.js && powershell -ExecutionPolicy Bypass -File update.ps1`
+  (`update.ps1` fills in the table of contents through Microsoft Word). If a Mermaid diagram changes, edit `diagrams.py` too, then run `python diagrams.py && python render.py` (uses Edge to make the PNGs).
 - **Testing profile:** `docs/TESTING_PROFILE.md` (v0.1 draft). Test case IDs TC-01 to TC-110 (automated) and MT-01 to MT-10 (manual); defects BUG-nn / DOC-nn / TW-nn. When tests are added or changed, update its section 4 (test cases), 5.1 (counts), 7 (RTM) and 8 (summary) as well as SRS section 9.
 
 ## Run it

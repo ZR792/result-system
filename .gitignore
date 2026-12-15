@@ -5,3 +5,6 @@ app.db
 .venv/
 venv/
 .env
+
+node_modules/
+~$*

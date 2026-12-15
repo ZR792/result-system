@@ -1,0 +1,7 @@
+{
+  "name": "srms-md2docx",
+  "private": true,
+  "description": "Converts docs/*.md into Word files (docs/*.docx)",
+  "scripts": { "build": "node md2docx.js" },
+  "dependencies": { "docx": "^9.5.0" }
+}
