@@ -18,6 +18,23 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
 SEMESTER_RE = re.compile(r"^(Spring|Summer|Fall) \d{4}$")
 COMPONENTS = ["quiz", "assignment", "midterm", "final"]
 
+# Demo mode (REQ-18, REQ-19): one-click accounts from seed.py, shown only when DEMO_MODE is on.
+DEMO_ACCOUNTS = [
+    {"key": "admin", "email": "admin@test.com", "name": "System Admin", "role": "admin",
+     "note": "Manage data, publish results"},
+    {"key": "ayesha", "email": "ayesha@test.com", "name": "Dr. Ayesha Khan", "role": "teacher",
+     "note": "Teacher · CS101, SE301"},
+    {"key": "bilal", "email": "bilal@test.com", "name": "Mr. Bilal Ahmed", "role": "teacher",
+     "note": "Teacher · CS302L in draft"},
+    {"key": "ali", "email": "student1@test.com", "name": "Ali Raza", "role": "student",
+     "note": "Student · Good Standing"},
+    {"key": "hamza", "email": "student3@test.com", "name": "Hamza Sheikh", "role": "student",
+     "note": "Student · F in SE301"},
+    {"key": "areeba", "email": "student10@test.com", "name": "Areeba Khan", "role": "student",
+     "note": "Student · Probation"},
+]
+DEMO_BY_KEY = {a["key"]: a for a in DEMO_ACCOUNTS}
+
 login_manager = LoginManager()
 login_manager.login_view = "login"
 login_manager.login_message = "Please log in to continue."
@@ -107,6 +124,7 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", "svv-project-dev-key"),
         SQLALCHEMY_DATABASE_URI="sqlite:///" + os.path.join(BASE_DIR, "app.db"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        DEMO_MODE=False,  # off unless asked for; `python app.py` turns it on (see __main__)
     )
     if test_config:
         app.config.update(test_config)
@@ -132,7 +150,8 @@ def register_routes(app):
         if current_user.is_authenticated and current_user.role == "admin":
             waiting = Offering.query.filter_by(result_status="submitted").count()
         return {"COMPONENTS": COMPONENTS, "COMPONENT_MAX": grading.COMPONENT_MAX,
-                "COMPONENT_LABEL": grading.COMPONENT_LABEL, "waiting_count": waiting}
+                "COMPONENT_LABEL": grading.COMPONENT_LABEL, "waiting_count": waiting,
+                "DEMO_MODE": app.config["DEMO_MODE"], "DEMO_ACCOUNTS": DEMO_ACCOUNTS}
 
     @app.template_filter("initials")
     def initials(name):
@@ -195,6 +214,39 @@ def register_routes(app):
                 flash("Password changed", "success")
                 return redirect(url_for("index"))
         return render_template("change_password.html")
+
+    # ------------------------------------------------------------ demo mode (REQ-18, REQ-19)
+    def _require_demo_mode():
+        if not app.config["DEMO_MODE"]:
+            abort(404)
+
+    @app.route("/demo/switch/<key>", methods=["POST"])
+    def demo_switch(key):
+        _require_demo_mode()
+        account = DEMO_BY_KEY.get(key)
+        if account is None:
+            abort(404)
+        user = User.query.filter_by(email=account["email"]).first()
+        if user is None:
+            flash("That demo account no longer exists. Reset the demo data.", "warning")
+            return redirect(url_for("index"))
+        logout_user()
+        login_user(user)
+        flash(f"Now viewing as {user.name}", "info")
+        return redirect(url_for("index"))
+
+    @app.route("/demo/reset", methods=["POST"])
+    def demo_reset():
+        _require_demo_mode()
+        from seed import load_demo_data  # imported here: seed.py imports from this module
+        email = current_user.email if current_user.is_authenticated else None
+        logout_user()
+        load_demo_data()
+        user = User.query.filter_by(email=email).first() if email else None
+        if user:
+            login_user(user)
+        flash("Demo data has been reset", "success")
+        return redirect(url_for("index"))
 
     # ------------------------------------------------------------ admin
     @app.route("/admin")
@@ -608,4 +660,7 @@ def register_routes(app):
 
 
 if __name__ == "__main__":
-    create_app().run(debug=True)
+    # Demo mode is on for local runs so the instructor demo needs no typing.
+    # Turn it off with:  SRMS_DEMO_MODE=0 python app.py
+    demo = os.environ.get("SRMS_DEMO_MODE", "1") != "0"
+    create_app({"DEMO_MODE": demo}).run(debug=True)

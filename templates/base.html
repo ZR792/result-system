@@ -62,7 +62,22 @@
         <a class="side-link {{ 'active' if request.endpoint == 'change_password' }}" href="{{ url_for('change_password') }}"><i class="bi bi-key"></i><span>Change password</span></a>
         <a class="side-link" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i><span>Log out</span></a>
       </nav>
-      {% block sidebar_extra %}{% endblock %}
+      {% if DEMO_MODE %}
+      <div class="demo-panel">
+        <div class="demo-panel-title"><i class="bi bi-lightning-charge-fill"></i>Demo mode · view as</div>
+        {% for a in DEMO_ACCOUNTS %}
+        <form method="post" action="{{ url_for('demo_switch', key=a.key) }}">
+          <button class="demo-user {{ 'current' if current_user.email == a.email }}" type="submit">
+            <span class="avatar avatar-sm avatar-{{ a.role }}">{{ a.name|initials }}</span>
+            <span>{{ a.name }}<span class="note">{{ a.note }}</span></span>
+          </button>
+        </form>
+        {% endfor %}
+        <form method="post" action="{{ url_for('demo_reset') }}" onsubmit="return confirm('Reset everything to the original demo data? All changes will be lost.')">
+          <button class="btn btn-sm btn-outline-danger w-100 mt-2" type="submit"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset demo data</button>
+        </form>
+      </div>
+      {% endif %}
     </div>
   </aside>
 
@@ -71,7 +86,7 @@
       <button class="btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
       <div class="topbar-crumb d-none d-sm-block">{{ r|capitalize }} <i class="bi bi-chevron-right mx-1 small"></i> <strong>{{ self.title() }}</strong></div>
       <div class="ms-auto d-flex align-items-center gap-2">
-        {% block topbar_extra %}{% endblock %}
+        {% if DEMO_MODE %}<span class="demo-ribbon d-none d-md-inline" title="Demo mode: switch users from the sidebar"><i class="bi bi-lightning-charge-fill me-1"></i>Demo mode</span>{% endif %}
         <button class="btn-icon theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
         <div class="dropdown">
           <button class="user-chip dropdown-toggle-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">

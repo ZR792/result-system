@@ -30,7 +30,20 @@
           <input class="form-control" id="password" name="password" type="password" placeholder="••••••••" required></div>
         <button class="btn btn-primary w-100 py-2" type="submit">Log in <i class="bi bi-arrow-right ms-1"></i></button>
       </form>
-      {% block demo_login %}{% endblock %}
+      {% if DEMO_MODE %}
+      <div class="divider">Quick demo access</div>
+      <div class="demo-grid">
+        {% for a in DEMO_ACCOUNTS %}
+        <form method="post" action="{{ url_for('demo_switch', key=a.key) }}">
+          <button class="demo-tile" type="submit">
+            <span class="avatar avatar-sm avatar-{{ a.role }}">{{ a.name|initials }}</span>
+            <span><span class="name">{{ a.name }}</span><span class="note">{{ a.note }}</span></span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-lightning-charge-fill me-1"></i>Demo mode is on. One click logs in as that user, with no password.</p>
+      {% endif %}
     </div>
   </section>
 </div>
