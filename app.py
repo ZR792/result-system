@@ -128,8 +128,17 @@ def create_app(test_config=None):
 def register_routes(app):
     @app.context_processor
     def inject_globals():
+        waiting = 0
+        if current_user.is_authenticated and current_user.role == "admin":
+            waiting = Offering.query.filter_by(result_status="submitted").count()
         return {"COMPONENTS": COMPONENTS, "COMPONENT_MAX": grading.COMPONENT_MAX,
-                "COMPONENT_LABEL": grading.COMPONENT_LABEL}
+                "COMPONENT_LABEL": grading.COMPONENT_LABEL, "waiting_count": waiting}
+
+    @app.template_filter("initials")
+    def initials(name):
+        """'Dr. Ayesha Khan' -> 'AK' (titles ending in a dot are skipped)."""
+        words = [w for w in (name or "").split() if not w.endswith(".")] or ["?"]
+        return (words[0][0] + (words[-1][0] if len(words) > 1 else "")).upper()
 
     @app.errorhandler(403)
     def forbidden(_e):
@@ -198,7 +207,10 @@ def register_routes(app):
             "offerings": Offering.query.count(),
         }
         waiting = Offering.query.filter_by(result_status="submitted").all()
-        return render_template("admin/dashboard.html", stats=stats, waiting=waiting)
+        pipeline = {s: Offering.query.filter_by(result_status=s).count()
+                    for s in ("draft", "submitted", "published")}
+        return render_template("admin/dashboard.html", stats=stats, waiting=waiting,
+                               pipeline=pipeline)
 
     # students (REQ-03)
     @app.route("/admin/students")

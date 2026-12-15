@@ -24,6 +24,10 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ## Change log
 
+### 2026-12-15
+
+- **Redesigned the UI:** sidebar app shell with icons, top bar with user menu, light/dark theme toggle (remembered per browser; printing always uses light), soft cards, stat tiles, status pills, search filters on list pages, avatars, empty states, a split-screen login page, a sticky Save/Submit bar and grading-scale chips on marks entry, a results pipeline on the admin dashboard and GPA-by-semester bars for students. Routes, form field names and messages are unchanged; all 152 tests pass. Adds Bootstrap Icons and the Inter font from the jsDelivr CDN.
+
 ### 2026-12-14
 
 - **Fixed small SRS and docs items:** SRS section 4.1 now lists all four alert colours (green, red, blue, yellow); the `grading.py` docstring points to SRS section 3.6; `docs/CLAUDE.md` names SRS.md as the working SRS, marks the .docx as the out-of-date original, and points to this progress log.

@@ -1,22 +1,40 @@
-{% extends 'base.html' %}{% from 'macros.html' import standing_badge %}
+{% extends 'base.html' %}{% from 'macros.html' import standing_badge, stat, grade_tag %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1 class="h3 mb-1">Welcome, {{ student.user.name }}</h1>
-<p class="text-muted">Roll no. {{ student.roll_no }} · Semester {{ student.current_semester }}</p>
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar avatar-lg avatar-student">{{ student.user.name|initials }}</span>
+    <div><h1 class="page-title">Welcome, {{ student.user.name }}</h1>
+    <p class="page-sub mt-1">Roll no. {{ student.roll_no }} · Semester {{ student.current_semester }}</p></div>
+  </div>
+  {% if latest %}<a class="btn btn-soft" href="{{ url_for('student_transcript') }}"><i class="bi bi-file-earmark-text me-1"></i>Transcript</a>{% endif %}
+</div>
 {% if latest %}
 <div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Latest GPA ({{ latest.semester }})</div><div class="stat">{{ '%.2f'|format(latest.gpa) }}</div></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">CGPA</div><div class="stat">{{ '%.2f'|format(latest.cgpa) }}</div></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Academic status</div><div class="mt-2 fs-5">{{ standing_badge(latest.status) }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3">{{ stat('%.2f'|format(latest.gpa), 'Latest GPA (' ~ latest.semester ~ ')', 'bi-graph-up-arrow', 'indigo') }}</div>
+  <div class="col-sm-6 col-xl-3">{{ stat('%.2f'|format(latest.cgpa), 'CGPA', 'bi-trophy', 'teal') }}</div>
+  <div class="col-sm-6 col-xl-3">{{ stat(record|sum(attribute='credits'), 'Credit hours completed', 'bi-award', 'amber') }}</div>
+  <div class="col-sm-6 col-xl-3"><div class="card h-100"><div class="stat-card">
+    <div class="stat-icon tone-{{ 'emerald' if latest.status == 'Good Standing' else ('amber' if latest.status == 'Warning' else 'rose') }}"><i class="bi bi-shield-check"></i></div>
+    <div><div class="stat-label mb-1">Academic status</div>{{ standing_badge(latest.status, true) }}</div></div></div></div>
 </div>
-<div class="card"><div class="card-body">
-<h2 class="h5">{{ latest.semester }} results</h2>
-<table class="table mb-0"><thead><tr><th>Course</th><th>Credit hours</th><th>Total</th><th>Grade</th></tr></thead><tbody>
-{% for r in latest.courses %}<tr><td>{{ r.code }} – {{ r.title }}</td><td>{{ r.ch }}</td><td>{{ r.mark.total }}</td><td>{{ r.mark.grade }}</td></tr>{% endfor %}
-</tbody></table>
-<a class="btn btn-outline-primary mt-3" href="{{ url_for('student_results') }}">See all semesters</a>
-</div></div>
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card h-100">
+    <div class="card-header-x"><h2>{{ latest.semester }} results</h2><a class="small fw-semibold" href="{{ url_for('student_results') }}">See all semesters <i class="bi bi-arrow-right"></i></a></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Course</th><th class="text-center">Credit hours</th><th class="text-center">Total</th><th class="text-center">Grade</th></tr></thead><tbody>
+    {% for r in latest.courses %}<tr><td><div class="cell-title">{{ r.code }}</div><div class="cell-sub">{{ r.title }}</div></td><td class="text-center num">{{ r.ch }}</td><td class="text-center total">{{ r.mark.total }}</td><td class="text-center">{{ grade_tag(r.mark.grade) }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="card-body p-4">
+    <h2 class="card-title-sm mb-3">GPA by semester</h2>
+    {% for sem in record %}
+    <div class="gpa-row"><span class="text-body-secondary small">{{ sem.semester }}</span>
+      <div class="progress"><div class="progress-bar" style="width: {{ sem.gpa / 4 * 100 }}%"></div></div><strong>{{ '%.2f'|format(sem.gpa) }}</strong></div>
+    {% endfor %}
+    <p class="small text-body-secondary mt-3 mb-0">Out of 4.00. A CGPA below 2.00 puts a student on probation.</p>
+  </div></div></div>
+</div>
 {% else %}
-<div class="alert alert-info">No published results yet. They will appear here once the admin publishes them.</div>
+<div class="card"><div class="empty"><i class="bi bi-hourglass-split"></i><div class="empty-title">No published results yet.</div><div class="small">They will appear here once the admin publishes them.</div></div></div>
 {% endif %}
 {% endblock %}

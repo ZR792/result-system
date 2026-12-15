@@ -1,15 +1,29 @@
-{% extends 'base.html' %}{% from 'macros.html' import status_badge %}
+{% extends 'base.html' %}{% from 'macros.html' import status_badge, empty %}
 {% block title %}My courses{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">My courses</h1>
+<div class="page-header">
+  <div><h1 class="page-title">My courses</h1><p class="page-sub">Welcome, {{ current_user.name }}. Enter marks for Draft courses, then submit them to the admin.</p></div>
+</div>
 <div class="row g-3">
 {% for o in offerings %}
-<div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body d-flex flex-column">
-  <div class="d-flex justify-content-between"><span class="text-muted small">{{ o.semester }}</span>{{ status_badge(o.result_status) }}</div>
-  <h2 class="h5 mt-2 mb-1">{{ o.course.code }}</h2><p class="mb-2">{{ o.course.title }}</p>
-  <p class="text-muted small">{{ o.course.credit_hours }} credit hours · {{ o.enrollments|length }} students</p>
-  <a class="btn btn-{{ 'primary' if o.result_status == 'draft' else 'outline-secondary' }} mt-auto" href="{{ url_for('teacher_marks', oid=o.id) }}">{{ 'Enter marks' if o.result_status == 'draft' else 'View marks' }}</a>
-</div></div></div>
-{% else %}<p class="text-muted">No courses are assigned to you yet.</p>{% endfor %}
+{% set total = o.enrollments|length %}
+{% set done = o.enrollments|selectattr('mark')|selectattr('mark.complete')|list|length %}
+<div class="col-md-6 col-xl-4">
+  <a class="card-link h-100" href="{{ url_for('teacher_marks', oid=o.id) }}"><div class="card h-100"><div class="card-body p-4 d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div class="stat-icon tone-{{ 'indigo' if o.result_status == 'draft' else ('amber' if o.result_status == 'submitted' else 'emerald') }}"><i class="bi bi-journal-text"></i></div>
+      {{ status_badge(o.result_status) }}
+    </div>
+    <div class="h5 fw-bold mb-0">{{ o.course.code }}</div>
+    <div class="text-body-secondary mb-3">{{ o.course.title }}</div>
+    <div class="meta small mt-0 mb-3"><span><i class="bi bi-calendar3"></i>{{ o.semester }}</span><span><i class="bi bi-award"></i>{{ o.course.credit_hours }} cr</span><span><i class="bi bi-people"></i>{{ total }} students</span></div>
+    <div class="mt-auto">
+      <div class="d-flex justify-content-between small mb-1"><span class="text-body-secondary">Marks entered</span><span class="fw-semibold num">{{ done }}/{{ total }}</span></div>
+      <div class="progress mb-3"><div class="progress-bar" style="width: {{ (done / total * 100) if total else 0 }}%"></div></div>
+      <span class="btn btn-{{ 'primary' if o.result_status == 'draft' else 'soft' }} w-100">{{ 'Enter marks' if o.result_status == 'draft' else 'View marks' }} <i class="bi bi-arrow-right ms-1"></i></span>
+    </div>
+  </div></div></a>
+</div>
+{% else %}<div class="col-12"><div class="card">{{ empty('bi-journal-text', 'No courses are assigned to you yet.', 'The admin assigns courses to teachers.') }}</div></div>{% endfor %}
 </div>
 {% endblock %}

@@ -1,17 +1,37 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% from 'macros.html' import flashes %}
+{% set bare_layout = true %}
 {% block title %}Login{% endblock %}
 {% block content %}
-<div class="card login-card">
-  <div class="card-body p-4">
-    <h1 class="h4 mb-1">Student Result Management System</h1>
-    <p class="text-muted small mb-4">Log in with your university account</p>
-    <form method="post" novalidate>
-      <div class="mb-3"><label class="form-label" for="email">Email</label>
-        <input class="form-control" id="email" name="email" type="email" value="{{ email }}" required autofocus></div>
-      <div class="mb-3"><label class="form-label" for="password">Password</label>
-        <input class="form-control" id="password" name="password" type="password" required></div>
-      <button class="btn btn-primary w-100" type="submit">Log in</button>
-    </form>
-  </div>
+<div class="auth">
+  <section class="auth-hero">
+    <div class="d-flex align-items-center gap-2 fw-bold fs-5">
+      <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span> SRMS
+    </div>
+    <div>
+      <h1 class="display-6 fw-bold mb-3">Results, grades and transcripts in one place.</h1>
+      <p class="lead mb-4">A single system for the department: admins manage courses and publish results, teachers enter marks, students track their progress.</p>
+      <div class="hero-feature"><i class="bi bi-calculator"></i><div><strong>Automatic grading</strong>Totals, letter grades, GPA and CGPA are calculated on the server.</div></div>
+      <div class="hero-feature"><i class="bi bi-shield-check"></i><div><strong>Controlled publishing</strong>Draft, Submitted and Published, with results locked after submission.</div></div>
+      <div class="hero-feature"><i class="bi bi-file-earmark-text"></i><div><strong>Printable transcripts</strong>Every published semester with GPA, CGPA and academic status.</div></div>
+    </div>
+    <div class="small opacity-75">Sindh Madressatul Islam University · Department of Software Engineering</div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <a class="brand d-lg-none" href="{{ url_for('login') }}"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span><span class="brand-text">SRMS<small>Student Result Management</small></span></a>
+      <h2 class="h3 fw-bold mb-1">Welcome back</h2>
+      <p class="text-body-secondary mb-4">Log in with your university account.</p>
+      {{ flashes() }}
+      <form method="post" novalidate>
+        <div class="mb-3"><label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" value="{{ email }}" placeholder="you@university.edu" required autofocus></div>
+        <div class="mb-4"><label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" name="password" type="password" placeholder="••••••••" required></div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Log in <i class="bi bi-arrow-right ms-1"></i></button>
+      </form>
+      {% block demo_login %}{% endblock %}
+    </div>
+  </section>
 </div>
 {% endblock %}

@@ -1,12 +1,17 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Edit' if course else 'Add' }} course{% endblock %}
 {% block content %}
-<div class="card" style="max-width:560px"><div class="card-body">
-<h1 class="h4 mb-3">{{ 'Edit' if course else 'Add' }} course</h1>
+<a class="back-link" href="{{ url_for('admin_courses') }}"><i class="bi bi-arrow-left"></i>All courses</a>
+<div class="page-header"><div><h1 class="page-title">{{ 'Edit' if course else 'Add' }} course</h1>
+  <p class="page-sub">Course codes must be unique. Credit hours range from 1 to 4.</p></div></div>
+<div class="card" style="max-width:640px"><div class="card-body p-4">
 <form method="post">
-  <div class="row"><div class="col-5 mb-3"><label class="form-label">Course code</label><input class="form-control" name="code" value="{{ form.get('code','') }}" required></div>
-  <div class="col-7 mb-3"><label class="form-label">Credit hours (1–4)</label><input class="form-control" name="credit_hours" type="number" min="1" max="4" value="{{ form.get('credit_hours','') }}" required></div></div>
-  <div class="mb-3"><label class="form-label">Course title</label><input class="form-control" name="title" value="{{ form.get('title','') }}" required></div>
-  <button class="btn btn-primary">Save</button> <a class="btn btn-link" href="{{ url_for('admin_courses') }}">Cancel</a>
+  <div class="row">
+    <div class="col-sm-5 mb-3"><label class="form-label" for="code">Course code</label><input class="form-control" id="code" name="code" value="{{ form.get('code','') }}" placeholder="CS101" required></div>
+    <div class="col-sm-7 mb-3"><label class="form-label" for="credit_hours">Credit hours (1–4)</label><input class="form-control" id="credit_hours" name="credit_hours" type="number" min="1" max="4" value="{{ form.get('credit_hours','') }}" required></div>
+  </div>
+  <div class="mb-4"><label class="form-label" for="title">Course title</label><input class="form-control" id="title" name="title" value="{{ form.get('title','') }}" required></div>
+  <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Save</button>
+  <a class="btn btn-soft" href="{{ url_for('admin_courses') }}">Cancel</a></div>
 </form></div></div>
 {% endblock %}

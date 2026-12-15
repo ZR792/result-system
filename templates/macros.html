@@ -1,11 +1,49 @@
+{# Shared UI pieces. Keep pages consistent by using these instead of ad-hoc markup. #}
+
 {% macro status_badge(s) -%}
-<span class="badge status-{{ s }} text-capitalize">{{ s }}</span>
+<span class="pill pill-{{ s }} text-capitalize">{{ s }}</span>
 {%- endmacro %}
-{% macro standing_badge(s) -%}
-<span class="badge {{ 'st-good' if s == 'Good Standing' else ('st-warning' if s == 'Warning' else 'st-probation') }}">{{ s }}</span>
+
+{% macro standing_badge(s, large=false) -%}
+<span class="pill {{ 'pill-good' if s == 'Good Standing' else ('pill-warning' if s == 'Warning' else 'pill-probation') }}{{ ' pill-lg' if large }}">{{ s }}</span>
 {%- endmacro %}
+
+{% macro grade_tag(g) -%}
+<span class="grade-tag{{ ' is-fail' if g == 'F' }}">{{ g }}</span>
+{%- endmacro %}
+
 {% macro delete_button(action, label='Delete', confirm='Are you sure?') -%}
 <form method="post" action="{{ action }}" class="d-inline" onsubmit="return confirm('{{ confirm }}')">
-  <button class="btn btn-sm btn-outline-danger">{{ label }}</button>
+  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3 me-1"></i>{{ label }}</button>
 </form>
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  {% set icon = {'success': 'bi-check-circle-fill', 'danger': 'bi-exclamation-octagon-fill',
+                 'warning': 'bi-exclamation-triangle-fill', 'info': 'bi-info-circle-fill'}.get(cat, 'bi-info-circle-fill') %}
+  <div class="alert alert-{{ cat }} alert-dismissible fade show no-print" role="alert">
+    <i class="bi {{ icon }}"></i><div>{{ msg }}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+{% endwith %}
+{%- endmacro %}
+
+{% macro empty(icon, title, text='') -%}
+<div class="empty"><i class="bi {{ icon }}"></i><div class="empty-title">{{ title }}</div>{% if text %}<div class="small">{{ text }}</div>{% endif %}</div>
+{%- endmacro %}
+
+{% macro stat(value, label, icon, tone='indigo', href=None) -%}
+{% if href %}<a class="card-link h-100" href="{{ href }}">{% endif %}
+<div class="card h-100"><div class="stat-card">
+  <div class="stat-icon tone-{{ tone }}"><i class="bi {{ icon }}"></i></div>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div></div>
+</div></div>
+{% if href %}</a>{% endif %}
+{%- endmacro %}
+
+{% macro search(target, placeholder='Search…') -%}
+<div class="search"><i class="bi bi-search"></i><input class="form-control" type="search" placeholder="{{ placeholder }}" data-filter="{{ target }}" aria-label="{{ placeholder }}"></div>
 {%- endmacro %}

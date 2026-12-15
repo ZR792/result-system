@@ -1,15 +1,20 @@
-{% extends 'base.html' %}{% from 'macros.html' import delete_button %}
+{% extends 'base.html' %}{% from 'macros.html' import delete_button, empty, search %}
 {% block title %}Students{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Students</h1>
-<a class="btn btn-primary" href="{{ url_for('admin_student_form') }}">+ Add student</a></div>
-<div class="card"><div class="card-body p-0"><table class="table table-hover align-middle mb-0">
-<thead><tr><th>Roll no.</th><th>Name</th><th>Email</th><th>Semester</th><th>Courses</th><th></th></tr></thead><tbody>
+<div class="page-header">
+  <div><h1 class="page-title">Students</h1><p class="page-sub">{{ students|length }} registered student{{ '' if students|length == 1 else 's' }}.</p></div>
+  <div class="d-flex gap-2 flex-wrap">{{ search('#students-table', 'Search students…') }}
+    <a class="btn btn-primary" href="{{ url_for('admin_student_form') }}"><i class="bi bi-plus-lg me-1"></i>Add student</a></div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle" id="students-table">
+<thead><tr><th>Student</th><th>Roll no.</th><th class="text-center">Semester</th><th class="text-center">Courses</th><th></th></tr></thead><tbody>
 {% for s in students %}
-<tr><td>{{ s.roll_no }}</td><td>{{ s.user.name }}</td><td>{{ s.user.email }}</td><td>{{ s.current_semester }}</td><td>{{ s.enrollments|length }}</td>
-<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_student_transcript', sid=s.id) }}">Transcript</a>
-<a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_student_form', sid=s.id) }}">Edit</a>
+<tr data-row><td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-student">{{ s.user.name|initials }}</span>
+  <div><div class="cell-title">{{ s.user.name }}</div><div class="cell-sub">{{ s.user.email }}</div></div></div></td>
+<td class="num">{{ s.roll_no }}</td><td class="text-center num">{{ s.current_semester }}</td><td class="text-center num">{{ s.enrollments|length }}</td>
+<td class="row-actions"><a class="btn btn-soft" href="{{ url_for('admin_student_transcript', sid=s.id) }}"><i class="bi bi-file-earmark-text me-1"></i>Transcript</a>
+<a class="btn btn-outline-primary" href="{{ url_for('admin_student_form', sid=s.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
 {{ delete_button(url_for('admin_student_delete', sid=s.id), confirm='Delete this student and all their enrollments?') }}</td></tr>
-{% else %}<tr><td colspan="6" class="text-center text-muted py-4">No students yet.</td></tr>{% endfor %}
+{% else %}<tr><td colspan="5">{{ empty('bi-people', 'No students yet.', 'Add the first student to get started.') }}</td></tr>{% endfor %}
 </tbody></table></div></div>
 {% endblock %}

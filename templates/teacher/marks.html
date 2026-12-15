@@ -1,26 +1,35 @@
-{% extends 'base.html' %}{% from 'macros.html' import status_badge %}
+{% extends 'base.html' %}{% from 'macros.html' import status_badge, empty %}
 {% block title %}Marks – {{ offering.course.code }}{% endblock %}
 {% block content %}
-<a href="{{ url_for('teacher_dashboard') }}" class="small">&larr; My courses</a>
-<div class="d-flex justify-content-between align-items-center my-2 flex-wrap gap-2">
-  <div><h1 class="h3 mb-0">{{ offering.course.code }} – {{ offering.course.title }}</h1>
-  <div class="text-muted">{{ offering.semester }} · {{ offering.course.credit_hours }} credit hours · {{ status_badge(offering.result_status) }}</div></div>
+<a class="back-link" href="{{ url_for('teacher_dashboard') }}"><i class="bi bi-arrow-left"></i>My courses</a>
+<div class="page-header">
+  <div><h1 class="page-title">{{ offering.course.code }} – {{ offering.course.title }}</h1>
+  <div class="meta"><span><i class="bi bi-calendar3"></i>{{ offering.semester }}</span><span><i class="bi bi-award"></i>{{ offering.course.credit_hours }} credit hours</span>
+    <span><i class="bi bi-people"></i>{{ enrollments|length }} students</span>{{ status_badge(offering.result_status) }}</div></div>
 </div>
-{% if locked %}<div class="alert alert-secondary">These results are {{ offering.result_status }} and locked. Contact the admin if a correction is needed.</div>{% endif %}
+
+{% if locked %}<div class="alert alert-secondary"><i class="bi bi-lock-fill"></i><div>These results are {{ offering.result_status }} and locked. Contact the admin if a correction is needed.</div></div>{% endif %}
+
+<div class="d-flex flex-wrap gap-1 align-items-center mb-3 small">
+  <span class="text-body-secondary me-1">Grading scale:</span>
+  {% for minimum, grade, points in scale %}<span class="scale-chip">{{ grade }} ≥ {{ minimum }}</span>{% endfor %}
+</div>
+
 <form method="post" id="marks-form" novalidate>
-<div class="card"><div class="card-body p-0 table-responsive"><table class="table align-middle mb-0">
-<thead><tr><th>Roll no.</th><th>Name</th>{% for c in COMPONENTS %}<th>{{ COMPONENT_LABEL[c] }}<div class="small text-muted fw-normal">0–{{ COMPONENT_MAX[c] }}</div></th>{% endfor %}<th>Total</th><th>Grade</th></tr></thead><tbody>
+<div class="card"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Student</th>{% for c in COMPONENTS %}<th class="text-center">{{ COMPONENT_LABEL[c] }}<div class="small fw-normal text-lowercase">0–{{ COMPONENT_MAX[c] }}</div></th>{% endfor %}<th class="text-center">Total</th><th class="text-center">Grade</th></tr></thead><tbody>
 {% for e in enrollments %}{% set v = values[e.id] %}
 <tr class="mark-row {{ 'row-error' if errors.get(e.id) }}">
-<td>{{ e.student.roll_no }}</td><td>{{ e.student.user.name }}
-  {% if errors.get(e.id) %}<div class="small text-danger">{{ errors[e.id]|join('; ') }}</div>{% endif %}</td>
-{% for c in COMPONENTS %}<td><input class="form-control form-control-sm marks-input" name="{{ c }}_{{ e.id }}" value="{{ v[c] }}" data-max="{{ COMPONENT_MAX[c] }}" inputmode="decimal" {{ 'disabled' if locked }}></td>{% endfor %}
-<td class="total fw-semibold">–</td><td class="grade">–</td></tr>
-{% else %}<tr><td colspan="8" class="text-center text-muted py-4">No students are enrolled in this course.</td></tr>{% endfor %}
+<td><div class="cell-title">{{ e.student.user.name }}</div><div class="cell-sub">{{ e.student.roll_no }}</div>
+  {% if errors.get(e.id) %}<div class="row-error-msg"><i class="bi bi-exclamation-circle me-1"></i>{{ errors[e.id]|join('; ') }}</div>{% endif %}</td>
+{% for c in COMPONENTS %}<td class="text-center"><input class="form-control form-control-sm marks-input d-inline-block" name="{{ c }}_{{ e.id }}" value="{{ v[c] }}" data-max="{{ COMPONENT_MAX[c] }}" inputmode="decimal" aria-label="{{ COMPONENT_LABEL[c] }} for {{ e.student.user.name }}" {{ 'disabled' if locked }}></td>{% endfor %}
+<td class="text-center total">–</td><td class="text-center"><span class="grade grade-tag">–</span></td></tr>
+{% else %}<tr><td colspan="7">{{ empty('bi-people', 'No students are enrolled in this course.') }}</td></tr>{% endfor %}
 </tbody></table></div></div>
-{% if not locked %}<div class="d-flex gap-2 mt-3">
-  <button class="btn btn-outline-primary" name="action" value="save">Save draft</button>
-  <button class="btn btn-primary" name="action" value="submit" onclick="return confirm('Submit results to admin? You will not be able to edit them afterwards.')">Submit results</button>
+{% if not locked %}<div class="action-bar">
+  <span class="small text-body-secondary me-auto"><i class="bi bi-info-circle me-1"></i>The total and grade preview updates as you type. The server checks everything again when you save.</span>
+  <button class="btn btn-soft" name="action" value="save"><i class="bi bi-floppy me-1"></i>Save draft</button>
+  <button class="btn btn-primary" name="action" value="submit" onclick="return confirm('Submit results to admin? You will not be able to edit them afterwards.')"><i class="bi bi-send me-1"></i>Submit results</button>
 </div>{% endif %}
 </form>
 {% endblock %}
@@ -39,10 +48,13 @@ function preview(row) {
     sum += n; filled++;
   });
   const totalCell = row.querySelector('.total'), gradeCell = row.querySelector('.grade');
+  gradeCell.classList.remove('is-fail');
   if (bad || filled < inputs.length) { totalCell.textContent = '–'; gradeCell.textContent = '–'; return; }
   const total = Math.floor(Math.round(sum * 100) / 100 + 0.5);
+  const grade = SCALE.find(s => total >= s[0])[1];
   totalCell.textContent = total;
-  gradeCell.textContent = SCALE.find(s => total >= s[0])[1];
+  gradeCell.textContent = grade;
+  if (grade === 'F') gradeCell.classList.add('is-fail');
 }
 document.querySelectorAll('.mark-row').forEach(row => {
   row.querySelectorAll('input').forEach(i => i.addEventListener('input', () => preview(row)));
