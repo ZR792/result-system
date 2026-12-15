@@ -41,6 +41,7 @@ Department of Software Engineering<br>
   - [3.4 Result Calculation](#34-result-calculation)
   - [3.5 Result Lifecycle and Student Access](#35-result-lifecycle-and-student-access)
   - [3.6 Business Rules](#36-business-rules)
+  - [3.7 Demo Mode](#37-demo-mode)
 - [4.0 External Interface Requirements](#40-external-interface-requirements)
   - [4.1 User Interfaces](#41-user-interfaces)
   - [4.2 Software Interfaces](#42-software-interfaces)
@@ -110,6 +111,7 @@ SRMS is a new, self-contained web application. It follows a three-layer structur
 - Calculate total, grade, grade points, GPA, CGPA and academic status automatically.
 - Move results through Draft, Submitted and Published, with locking.
 - Show students their own published results and a printable transcript.
+- In demo mode, switch between demo accounts with one click and reset the demo data.
 
 ### 2.3 User Classes and Characteristics
 
@@ -131,13 +133,14 @@ SRMS is a new, self-contained web application. It follows a three-layer structur
 - All calculations must run on the server. Any calculation shown in the browser is a preview only.
 - Business rules (section 3.6) must not be changed without updating this SRS and the related test cases.
 - The project must be built and tested within the course deadline, so scope is fixed to this document.
+- Demo mode (section 3.7) bypasses passwords and must be switched off (`SRMS_DEMO_MODE=0`) anywhere other than a local demonstration.
 
 ### 2.6 Assumptions and Dependencies
 
 - Each user has exactly one role, and each student has one unique roll number.
 - Each offering is taught by one teacher; a course is offered at most once per semester.
 - Assessment weights are the same for every course: quiz 10, assignment 10, midterm 30, final 50.
-- Page styling loads Bootstrap from a CDN; without internet the pages work but look plain.
+- Page styling loads Bootstrap, Bootstrap Icons and the Inter font from a CDN; without internet the pages work but look plain.
 
 ## 3.0 Functional Requirements
 
@@ -248,25 +251,34 @@ CGPA uses the same formula over every published course in every semester up to a
 | Submitted | Publish | Admin | Published | — |
 | Published | Any edit | Anyone | Published | Rejected: results are locked |
 
+### 3.7 Demo Mode
+
+Demo mode exists so the whole system can be shown in one sitting without typing passwords or re-creating data. It is **off by default**; running the application with `python app.py` turns it on, and setting `SRMS_DEMO_MODE=0` turns it off. When it is off, every demo page returns 404 and nothing about it appears in the interface.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| REQ-18 | In demo mode, the login page and the sidebar shall list the demo accounts (one admin, two teachers and three students with different academic statuses). Selecting one shall log in as that user without a password and show "Now viewing as &lt;name&gt;". If the account no longer exists, the system shall show "That demo account no longer exists. Reset the demo data." | Should |
+| REQ-19 | In demo mode, a "Reset demo data" button shall delete all data and reload the original demo data (section 10), then keep the user logged in as the same account if it still exists, showing "Demo data has been reset". | Should |
+
 ## 4.0 External Interface Requirements
 
 ### 4.1 User Interfaces
 
-All pages share a top navigation bar showing the user's name, role, a Change password button and Logout. Messages appear as coloured alerts at the top of the page: green for success, red for errors, blue for information (for example after logging out or sending results back to a teacher) and yellow for warnings (for example when no students were selected for enrollment). Alerts can be closed and are not printed. Tables show an empty-state message when there is no data.
+After login, every page uses the same layout: a sidebar with the role's menu, Change password and Log out (a slide-out menu on phones), and a top bar showing the page name, a light/dark theme switch (remembered in the browser; printing always uses the light theme) and the user's name and role. In demo mode the sidebar also holds the demo panel (section 3.7). Messages appear as coloured alerts at the top of the page: green for success, red for errors, blue for information (for example after logging out or sending results back to a teacher) and yellow for warnings (for example when no students were selected for enrollment). Alerts can be closed and are not printed. Tables show an empty-state message when there is no data, and the Students, Teachers, Courses and Offerings lists have a search box that filters rows as the user types.
 
 | Role | Page | Purpose |
 |---|---|---|
-| All | Login | Email and password form |
+| All | Login | Email and password form; in demo mode, one-click demo accounts |
 | All | Change password | Current and new password |
 | All | 403 / 404 | Access denied / page not found, with a link back to the dashboard |
-| Admin | Dashboard | Counts of students, teachers, courses and offerings; results waiting to be published |
+| Admin | Dashboard | Counts of students, teachers, courses and offerings; results waiting to be published; number of offerings in Draft, Submitted and Published |
 | Admin | Students, Teachers, Courses | Lists with Add, Edit and Delete |
 | Admin | Offerings | Create an offering; list all offerings with result status |
 | Admin | Offering detail | Marks of all enrolled students; enroll or remove students; Publish or Send back |
 | Admin | Results review | All offerings sorted with Submitted first |
-| Teacher | My courses | Cards for each assigned offering with status |
-| Teacher | Marks entry | One row per student with four inputs, live total and grade; Save draft and Submit |
-| Student | Dashboard | Latest GPA, CGPA, status badge and latest semester's grades |
+| Teacher | My courses | Cards for each assigned offering with status and how many students have all four marks |
+| Teacher | Marks entry | Grading scale, one row per student with four inputs, live total and grade; Save draft and Submit |
+| Student | Dashboard | Latest GPA, CGPA, credit hours completed, status badge, latest semester's grades and GPA by semester |
 | Student | My results | Every published semester with component marks, grade and grade points |
 | Student | Transcript | Printable summary of all published semesters |
 
@@ -280,7 +292,9 @@ All pages share a top navigation bar showing the user's name, role, a Change pas
 | Flask-Login | 0.6+ | Login sessions |
 | Werkzeug security | bundled with Flask | Password hashing |
 | SQLite | 3 | Data storage |
-| Bootstrap | 5.3 (CDN) | Page layout and styling |
+| Bootstrap | 5.3 (CDN) | Page layout, styling and the light/dark theme |
+| Bootstrap Icons | 1.11 (CDN) | Interface icons |
+| Inter | 5 (CDN, @fontsource-variable) | Interface font |
 | PyTest | 8.x | Automated unit and integration tests |
 
 ### 4.3 Hardware and Communication Interfaces
@@ -306,7 +320,7 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 
 | ID | Category | Requirement |
 |---|---|---|
-| NFR-01 | Security | Passwords shall be stored only as salted hashes. Role checks shall run on the server for every request, so hiding a button is never the only protection. |
+| NFR-01 | Security | Passwords shall be stored only as salted hashes. Role checks shall run on the server for every request, so hiding a button is never the only protection. Demo mode, which skips passwords, is off unless explicitly turned on. |
 | NFR-02 | Data integrity | Unique constraints shall prevent duplicate emails, roll numbers, course codes, offerings per semester and enrollments. |
 | NFR-03 | Reliability | All totals, grades and GPAs shall be recalculated on the server. A failed form submission shall save nothing (all or nothing). |
 | NFR-04 | Usability | Every task shall be reachable within 3 clicks of the user's dashboard. Error messages shall say what is wrong and keep the user's input. |
@@ -349,6 +363,7 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 | Delete course | No enrolled students | Cannot delete a course with enrolled students |
 | Delete teacher | Not assigned to an offering | Cannot delete a teacher assigned to a course offering |
 | Delete offering | No enrolled students | Cannot delete an offering with enrolled students |
+| Demo account switch | The demo account still exists | That demo account no longer exists. Reset the demo data. |
 | Change password: current | Matches the stored password | Current password is incorrect |
 | Change password: new | At least 8 characters | Password must be at least 8 characters |
 
@@ -389,7 +404,7 @@ Relationships: a user may be a student (1:1); a teacher teaches many offerings (
 
 ## 9.0 Verification and Traceability
 
-Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer) or by a documented manual test. The current suite has **152 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
+Each requirement is verified by automated PyTest tests (tests/test_grading.py for business rules, tests/test_app.py for system behaviour through the web layer, tests/test_demo.py for demo mode) or by a documented manual test. The current suite has **167 automated test cases, all passing**. The matrix below links each requirement to its tests and the technique used.
 
 | Req. | Verified by | Technique |
 |---|---|---|
@@ -410,6 +425,8 @@ Each requirement is verified by automated PyTest tests (tests/test_grading.py fo
 | REQ-15 | test_student_transcript_shows_published_semester, test_transcript_hides_unpublished_results, test_transcript_orders_semesters_and_calculates_cgpa, test_admin_views_any_student_transcript, test_admin_transcript_unknown_student_is_404, test_student_cannot_open_admin_transcript; manual test: print the transcript from the browser | System test, security testing, use-case testing |
 | REQ-16 | test_wrong_role_gets_403 (5 cases), test_pages_require_login | Security / access testing |
 | REQ-17 | test_change_password_min_length, test_change_password_wrong_current_password | BVA, negative testing |
+| REQ-18 | test_demo_mode_is_off_by_default, test_demo_routes_return_404_when_demo_mode_off, test_demo_switch_cannot_bypass_login_when_off, test_login_page_lists_demo_accounts, test_switch_logs_in_without_password, test_switch_between_roles_in_one_session, test_switch_unknown_account_is_404, test_switch_requires_post, test_switch_to_deleted_account_warns, test_sidebar_shows_demo_panel, test_demo_students_show_documented_status (2 cases) | Security testing, EP, system test |
+| REQ-19 | test_reset_restores_demo_data, test_reset_keeps_you_logged_in_as_the_same_user, test_reset_from_login_page_works_when_logged_out | State-based testing, system test |
 
 Every message in section 7 is checked by at least one test above. In addition, test_srs_section7_messages_exist_in_code reads section 7 of this document and fails if any message listed there is no longer produced by the code, so the SRS and the code cannot drift apart unnoticed.
 
@@ -420,8 +437,10 @@ Install and start the system with three commands from the project folder:
 ```bash
 pip install -r requirements.txt
 python seed.py        # creates the database with demo data
-python app.py         # then open http://127.0.0.1:5000
+python app.py         # then open http://127.0.0.1:5000 (demo mode on)
 ```
+
+`python seed.py` empties and refills the tables, so it also works while the app is running. In demo mode the same reset is available from the **Reset demo data** button in the sidebar. To run without demo mode, set `SRMS_DEMO_MODE=0` before `python app.py`.
 
 Run the automated tests with:
 
@@ -437,3 +456,5 @@ pytest -v
 | Student | student1@test.com … student10@test.com | student123 |
 
 The demo data includes boundary totals (49, 50, 84, 85 and 100), a student with an F but CGPA above 2.00 (Warning), and a student with CGPA below 2.00 (Probation).
+
+Demo accounts offered by demo mode: System Admin; Dr. Ayesha Khan and Mr. Bilal Ahmed (teachers); Ali Raza (Good Standing), Hamza Sheikh (an F in SE301, Warning once SE301 is published) and Areeba Khan (Probation).

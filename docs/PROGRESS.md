@@ -4,7 +4,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ## Current status
 
-- **Automated tests:** 152, all passing (`pytest -v`)
+- **Automated tests:** 167, all passing (`pytest -v`)
 - **SRS:** [SRS.md](SRS.md) is the working copy. The original Word file is now **out of date** (see To do).
 - **Repository:** https://github.com/ZR792/result-system (private, branch `main`)
 - **Requirements still tested manually:** REQ-15, printing from the browser only
@@ -26,6 +26,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ### 2026-12-15
 
+- **Added demo mode (REQ-18, REQ-19):** one-click switching between 6 demo accounts from the login page and the sidebar, and a Reset demo data button. Off by default; `python app.py` turns it on, `SRMS_DEMO_MODE=0` turns it off; when off the demo routes return 404. `seed.py` now empties and refills the tables (`load_demo_data()`) instead of deleting `app.db`, so it works while the app runs. Added `tests/test_demo.py` (15 tests). Updated SRS (new section 3.7, 2.2, 2.5, 2.6, 4.1, 4.2, NFR-01, section 7, section 9, section 10), README, CLAUDE.md. Test count 167.
 - **Redesigned the UI:** sidebar app shell with icons, top bar with user menu, light/dark theme toggle (remembered per browser; printing always uses light), soft cards, stat tiles, status pills, search filters on list pages, avatars, empty states, a split-screen login page, a sticky Save/Submit bar and grading-scale chips on marks entry, a results pipeline on the admin dashboard and GPA-by-semester bars for students. Routes, form field names and messages are unchanged; all 152 tests pass. Adds Bootstrap Icons and the Inter font from the jsDelivr CDN.
 
 ### 2026-12-14

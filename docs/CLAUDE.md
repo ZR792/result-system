@@ -20,9 +20,9 @@ It was chosen because every rule has an exact expected output, which makes it id
 
 ```bash
 pip install -r requirements.txt
-python seed.py        # deletes and recreates app.db with demo data
-python app.py         # http://127.0.0.1:5000 (debug mode)
-pytest -v             # 152 tests, all must pass
+python seed.py        # empties and refills app.db with demo data (works while the app runs)
+python app.py         # http://127.0.0.1:5000 (debug mode, demo mode on; SRMS_DEMO_MODE=0 turns it off)
+pytest -v             # 167 tests, all must pass
 ```
 
 On Windows, use `py` instead of `python` if `python` is not recognised.
@@ -40,19 +40,22 @@ On Windows, use `py` instead of `python` if `python` is not recognised.
 ```
 app.py           create_app() factory, all routes (inside register_routes), role_required
                  decorator, form validation, student_record() (GPA/CGPA/status per semester),
-                 apply_marks() (writes components and recalculates total/grade/points)
+                 apply_marks() (writes components and recalculates total/grade/points),
+                 DEMO_ACCOUNTS + demo_switch/demo_reset routes, `initials` template filter
 models.py        SQLAlchemy models: User, Student, Course, Offering, Enrollment, Mark
 grading.py       ALL business rules as pure functions; NO Flask imports. Do not add web code here.
-seed.py          resets app.db and loads the demo data
-templates/       base.html (navbar, flash alerts), macros.html (status badges, delete button),
+seed.py          load_demo_data(): drop_all/create_all + demo data (used by `python seed.py` and the demo reset)
+templates/       base.html (sidebar app shell, top bar, theme toggle, demo panel, table search JS),
+                 macros.html (status_badge, standing_badge, grade_tag, delete_button, flashes, empty, stat, search),
                  login, error (403/404), change_password,
                  admin/  dashboard, students, student_form, teachers, teacher_form, courses,
                          course_form, offerings, offering_detail, results
                  teacher/ dashboard, marks (has a JS live total/grade preview; server is authoritative)
                  student/ dashboard, results, transcript (print via window.print, .no-print class)
-static/style.css brand colour #1f3b64, status badge colours, print styles
+static/style.css design system: light/dark tokens on Bootstrap CSS variables, shell, pills, stat tiles, print styles
 tests/test_grading.py  unit tests for grading.py (BVA, EP, decision table)
 tests/test_app.py      integration/system tests via Flask test client (temp SQLite per test)
+tests/test_demo.py     demo mode tests (REQ-18, REQ-19); fixture loads seed data into a temp DB
 docs/            SRS.md (the working SRS), the original SRS .docx, PROGRESS.md (change log + to-do; update it with every change)
 README.md        run instructions, demo accounts, a 5-minute demo script
 ```
@@ -64,6 +67,8 @@ README.md        run instructions, demo accounts, a 5-minute demo script
 - **All-or-nothing marks entry:** `teacher_marks` validates every row first. If any value is invalid, it saves nothing, re-renders the typed values, and shows per-row errors.
 - **Calculated values:** total, grade and grade_points are stored on `Mark` and recalculated by `apply_marks()` on every save. GPA, CGPA and status are calculated on request in `student_record()`, using **published offerings only**.
 - **Semester format:** semesters are strings in the form `"Spring|Summer|Fall YYYY"`, validated by `SEMESTER_RE` and ordered by `grading.semester_key`.
+- **Demo mode:** `app.config["DEMO_MODE"]` is False by default (tests run with it off); only `python app.py` turns it on. When off, `/demo/*` returns 404 and no demo UI renders. `demo_switch` logs in as a `DEMO_ACCOUNTS` user without a password; `demo_reset` calls `seed.load_demo_data()` (imported inside the view to avoid a circular import) and logs the same email back in.
+- **UI:** Bootstrap 5.3 + Bootstrap Icons + Inter from jsDelivr; theme in `data-bs-theme` on `<html>`, saved in localStorage `srms-theme`. Child templates set `{% set bare_layout = true %}` to skip the shell (login does).
 
 ## Data model
 
@@ -141,6 +146,8 @@ Delete cascades:
 | REQ-15 | Printable transcript (admin can view any student's) |
 | REQ-16 | Server-side role checks: 403 for a wrong role, redirect to login when not logged in |
 | REQ-17 | Change password (at least 8 characters) |
+| REQ-18 | Demo mode: one-click switch between demo accounts (login page and sidebar) |
+| REQ-19 | Demo mode: reset all data to the demo data |
 
 Non-functional requirements (SRS section 6):
 - NFR-01 Security
@@ -154,7 +161,7 @@ Non-functional requirements (SRS section 6):
 
 ## Tests and traceability
 
-There are **152 automated tests, all passing**:
+There are **167 automated tests, all passing**:
 - `test_grading.py`: every grade cut-off (22 values), invalid totals, component limits, rounding, GPA/CGPA, status decision table rules R1–R4, semester ordering.
 - `test_app.py`:
   - login (valid, wrong password, unknown email) and redirects
@@ -169,6 +176,7 @@ There are **152 automated tests, all passing**:
   - valid and invalid marks (nothing saved on error), submit with missing marks
   - full lifecycle, editing locked after submit, can't publish a draft, send back
   - students isolated from each other, change password (too short, wrong current password)
+  - `test_demo.py`: demo mode off by default and unreachable when off, switching, unknown/deleted accounts, reset restores data and keeps the user logged in
   - every SRS section 7 message is asserted; `test_srs_section7_messages_exist_in_code` fails if section 7 lists a message the code no longer produces
 
 Requirements **not yet covered by automated tests** (manual tests listed in the SRS):
@@ -209,7 +217,7 @@ Adding automated tests for these is a good next task.
 3. **Every new feature gets a REQ ID and at least one test** in `tests/`. Run `pytest` before finishing. All tests must pass.
 4. **Validate on the server** and keep exact error message texts. The tests assert on them, and the SRS section 7 table lists them.
 5. **Stay in scope.** Out of scope: email notifications, password reset by email, attendance, course repeats/grade improvement, file uploads, mobile app. If added, they need SRS updates first.
-6. **Match the existing UI style:** Bootstrap cards, the `bg-brand` navbar, macros from `macros.html`, flash categories success / danger / info / warning.
+6. **Match the existing UI style:** the sidebar shell in `base.html`, `page-header` / `card` / `card-header-x` layout, macros from `macros.html` (pills, stat tiles, empty states, search), Bootstrap Icons, CSS tokens in `style.css` (never hard-code colours that break dark mode), flash categories success / danger / info / warning.
 7. **After changing models,** delete `app.db` and re-run `python seed.py`. There are no migrations.
 8. **Write commit messages in plain English.** The GitHub user is ZR792.
 
@@ -218,7 +226,7 @@ Adding automated tests for these is a good next task.
 - Done:
   - working system
   - SRS v1.0
-  - 152 passing tests
+  - 167 passing tests
   - README with run steps and a demo script
 - Before submission:
   - fill in the SRS title page (university logo, instructor name, group member names)

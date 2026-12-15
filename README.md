@@ -12,6 +12,8 @@ python seed.py        # creates app.db with demo data (re-run any time to reset)
 python app.py         # open http://127.0.0.1:5000
 ```
 
+`python app.py` starts in **demo mode**: the login page and the sidebar list the demo accounts, so you can switch between admin, teacher and student with one click, and a **Reset demo data** button restores the original data. `python seed.py` does the same reset from the command line and works while the app is running. Turn demo mode off with `SRMS_DEMO_MODE=0` (PowerShell: `$env:SRMS_DEMO_MODE="0"`).
+
 Bootstrap loads from a CDN, so the pages look plain without internet; everything still works.
 
 ## Demo accounts
@@ -25,12 +27,14 @@ Bootstrap loads from a CDN, so the pages look plain without internet; everything
 
 ## Demo script for the instructor (about 5 minutes)
 
+Use the demo panel in the sidebar to switch users; no logging out is needed. Start with **Reset demo data** so everything is in its original state.
+
 1. **Teacher (bilal@test.com):** open CS302L (Draft). Type `31` in a Midterm box and click Save, which is rejected. Fill the empty rows, then click **Submit results**.
 2. **Admin:** the dashboard shows SE301 and CS302L waiting. Open one, check the marks, click **Publish**.
 3. **Student (student3@test.com, Hamza):** SE301 total 49 is an F with CGPA above 2.00, so the status is **Warning**.
 4. **Student (student10@test.com, Areeba):** CGPA below 2.00, so the status is **Probation**.
 5. **Security:** while logged in as a student, open `/admin`, which returns **403 Access denied**.
-6. **Tests:** run `pytest -v` (152 automated tests).
+6. **Tests:** run `pytest -v` (167 automated tests).
 
 ## Run the tests
 
