@@ -17,10 +17,15 @@ Tracks every change to the project and what is still to do. Add an entry with ea
   - measure statement/branch coverage with pytest-cov (needs installing) and add it to section 8.3
   - add tests for the 5 untested rejected state combinations (section 3.4) and decide whether enrolling while Submitted is allowed
 - [ ] Fix open defects from the testing profile, each with a test: BUG-02 no CSRF protection (Medium), BUG-03 open redirect via Referer (Low), BUG-05 Results review semester order (Low); decide on BUG-04 (unreachable line in `get_grade`) and BUG-06 (default secret key, debug mode)
+- [ ] Fill in group member names on presentation slide 1 and update its numbers if tests or bugs change
 - [ ] Fill in the SRS title page: university logo, instructor name, group member names
 - [ ] Decide whether the generated [SRS.docx](SRS.docx) replaces the original `SRS - Student Result Management System.docx`
 
 ## Change log
+
+### 2026-12-22
+
+- **Added presentation content** ([PRESENTATION.md](PRESENTATION.md)): 22 slides split across 3 presenters (introduction and system; how SVV was applied; results, defects and demo), with slide text, picture suggestions, speaker notes, a demo checklist and likely questions with answers. Numbers match the testing profile run of 15 December 2026.
 
 ### 2026-12-15
 
