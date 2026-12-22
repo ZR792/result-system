@@ -18,6 +18,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
   - add tests for the 5 untested rejected state combinations (section 3.4) and decide whether enrolling while Submitted is allowed
 - [ ] Fix open defects from the testing profile, each with a test: BUG-02 no CSRF protection (Medium), BUG-03 open redirect via Referer (Low), BUG-05 Results review semester order (Low); decide on BUG-04 (unreachable line in `get_grade`) and BUG-06 (default secret key, debug mode)
 - [ ] Fill in group member names on presentation slides 1 and 15, and update slides 11 and 13 if tests or bugs change
+- [ ] Deploy on Render (sign up, New + > Blueprint, this repository) and test the live link before the presentation
 - [ ] Fill in the SRS title page: university logo, instructor name, group member names
 - [ ] Decide whether the generated [SRS.docx](SRS.docx) replaces the original `SRS - Student Result Management System.docx`
 
@@ -25,6 +26,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 ### 2026-12-22
 
+- **Prepared the app for going online on Render:** added `wsgi.py` (server entry point: debug off, demo mode on unless `SRMS_DEMO_MODE=0`, demo data loaded automatically into an empty database), `render.yaml` (free web service, random `SECRET_KEY`, gunicorn) and gunicorn in `requirements.txt` (skipped on Windows). Deployment steps are in the README. On the live site BUG-06 does not apply (random secret key, no debug mode); it stays open for `python app.py`.
 - **Made the PowerPoint file** [SRMS_Presentation.pptx](SRMS_Presentation.pptx): 15 slides in the app's indigo colours, with real screenshots of the app, the state diagram and control flow graph, a response-time chart, a defects chart and speaker notes. Built by `tools/pptx` (`shots.py` takes the screenshots, `build.js` builds the slides, `preview.ps1` saves slide images through PowerPoint).
 - **Simplified the presentation:** kept 15 slides but cut technical detail (IDs, code names, long tables) and kept the slides to the project and the main testing points.
 - **Shortened the presentation** to 15 slides: title, table of contents, 4 slides per member, thank you. Merged topics and moved the demo steps into the speaker notes of slide 14.

@@ -29,6 +29,8 @@ python app.py         # http://127.0.0.1:5000 (debug mode, demo mode on; SRMS_DE
 pytest -v             # 167 tests, all must pass
 ```
 
+**Online:** `wsgi.py` is the server entry point (`gunicorn wsgi:app --workers 1`; debug off, demo mode on unless `SRMS_DEMO_MODE=0`, demo data loaded when the database has no students). `render.yaml` deploys it to Render's free plan; steps are in the README. Keep one worker: SQLite and the first-start seeding are not safe with several.
+
 On Windows, use `py` instead of `python` if `python` is not recognised.
 
 ## Tech stack

@@ -16,6 +16,19 @@ python app.py         # open http://127.0.0.1:5000
 
 Bootstrap loads from a CDN, so the pages look plain without internet; everything still works.
 
+## Put it online (Render, free)
+
+The repository is ready to deploy: `render.yaml` describes the service and `wsgi.py` starts the app with debug mode off, demo mode on, and the demo data loaded automatically the first time.
+
+1. Sign up at https://render.com with your GitHub account and allow it to see this repository.
+2. In Render choose **New + > Blueprint**, pick this repository, and click **Apply**.
+3. Wait for the build (a few minutes). The site appears at an address like `https://srms-xxxx.onrender.com`.
+
+Notes:
+- On the free plan the site sleeps after 15 minutes without visitors; the first visit after that takes about a minute. Open it a few minutes before presenting.
+- The free plan does not keep files when the service restarts or redeploys, so the data goes back to the demo data. **Reset demo data** in the sidebar does the same at any time.
+- Anyone with the link can use the demo accounts, including the admin. Share the link only with the people who need it, and turn demo mode off (`SRMS_DEMO_MODE=0`) if the site will stay online.
+
 ## Demo accounts
 
 | Role | Email | Password |

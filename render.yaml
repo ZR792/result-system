@@ -1,0 +1,16 @@
+# Render Blueprint: deploys SRMS as a free web service.
+# In Render: New + > Blueprint > choose this repository > Apply.
+services:
+  - type: web
+    name: srms
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 1 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SRMS_DEMO_MODE
+        value: "1"
