@@ -2,19 +2,21 @@
 
 Slide-by-slide content for a group presentation in the Software Verification and Validation course. Each slide has the text to put on the slide, a suggestion for a picture or diagram, and speaker notes (what to say, not for the slide).
 
-**Plan:** 22 slides, about 18–20 minutes plus a live demo and questions.
+**Plan:** 15 slides: a title slide, a table of contents, 4 slides per member, and a thank-you slide. About 15 minutes plus the live demo and questions.
 
-| Part | Presenter | Slides | Topic | Time |
-|---|---|---|---|---|
-| 1 | Member 1 | 1–7 | Introduction, the system, tech stack | about 6 min |
-| 2 | Member 2 | 8–14 | How SVV was applied (test design) | about 7 min |
-| 3 | Member 3 | 15–22 | Results, findings, demo, conclusion | about 7 min + demo |
+| Slide | Presenter | Topic | Time |
+|---|---|---|---|
+| 1–2 | Member 1 | Title, table of contents | 1 min |
+| 3–6 | Member 1 | Introduction, the system, tech stack | about 5 min |
+| 7–10 | Member 2 | How SVV was applied (test design) | about 5 min |
+| 11–14 | Member 3 | Results, findings, lessons learned, demo | about 5 min + demo |
+| 15 | All | Thank you and questions | |
 
-All numbers come from [TESTING_PROFILE.md](TESTING_PROFILE.md) and [SRS.md](SRS.md) (run of 15 December 2026). If you add tests or fix bugs before presenting, update the numbers on slides 15, 16, 18 and 19.
+All numbers come from [TESTING_PROFILE.md](TESTING_PROFILE.md) and [SRS.md](SRS.md) (run of 15 December 2026). If you add tests or fix bugs before presenting, update the numbers on slides 11–13.
 
 ---
 
-## Part 1 — Member 1: Introduction and the System
+## Opening
 
 ### Slide 1: Title
 
@@ -32,56 +34,50 @@ All numbers come from [TESTING_PROFILE.md](TESTING_PROFILE.md) and [SRS.md](SRS.
 
 ---
 
-### Slide 2: Agenda
+### Slide 2: Table of Contents
 
 **On the slide:**
-1. Problem and objectives
-2. The system: users, features, business rules
-3. Tech stack and architecture
-4. How we applied SVV: test plan and test design techniques
-5. Test results, coverage and traceability
-6. Defects we found
-7. Live demo
-8. Lessons learned and future work
 
-**Speaker notes:** Say who presents which part.
+| | Topic | Presenter |
+|---|---|---|
+| 1 | Problem, objectives and why this project | Member 1 |
+| 2 | The system: users, features, business rules | Member 1 |
+| 3 | Tech stack and architecture | Member 1 |
+| 4 | SVV approach and test plan | Member 2 |
+| 5 | Test design: EP, BVA, decision tables, state transitions | Member 2 |
+| 6 | White-box testing: control flow and cyclomatic complexity | Member 2 |
+| 7 | Test results and traceability | Member 3 |
+| 8 | Security and non-functional testing | Member 3 |
+| 9 | Defects found | Member 3 |
+| 10 | Lessons learned, conclusion and live demo | Member 3 |
 
 ---
 
-### Slide 3: Problem and Objectives
+## Member 1: Introduction and the System
+
+### Slide 3: Problem, Objectives and Why This Project
 
 **On the slide:**
 
 *Problem*
 - Calculating results by hand or in spreadsheets causes rounding mistakes, wrong grades and wrong GPAs.
-- Results can be changed after they are announced.
-- Students can see each other's data if access is not controlled.
+- Results can be changed after they are announced, and students can see each other's data if access is not controlled.
 
 *Objectives*
-1. Build a web system that calculates totals, grades, GPA, CGPA and academic status automatically and correctly.
-2. Control who can do what: admin, teacher and student see only their own pages and data.
+1. Calculate totals, grades, GPA, CGPA and academic status automatically and correctly.
+2. Let admin, teacher and student see only their own pages and data.
 3. Lock results once they are submitted and published.
-4. **Main course objective:** verify and validate the system completely: every requirement has at least one passing test, and the work is documented in a testing profile.
+4. **Main course objective:** verify and validate the system completely, with every requirement covered by at least one passing test, documented in a testing profile.
 
-**Speaker notes:** Stress the fourth objective: the system exists so that it can be tested properly. The course is about SVV, so the testing is the main deliverable, not the app.
+*Why this project?*
+- Our first proposal, an **AI Resume Analyzer**, was rejected: AI output has no single exact expected result, so a test cannot say pass or fail.
+- In SRMS **every rule has an exact expected output** (total 84.5 → 85 → grade A; CGPA 1.99 → Probation), which suits every SVV technique in the course.
 
----
-
-### Slide 4: Why This Project?
-
-**On the slide:**
-- First proposal: **AI Resume Analyzer**, rejected.
-  - AI output has no single exact expected result, so a test cannot say pass or fail.
-- SRMS was chosen because **every rule has an exact expected output**:
-  - total 84.5 → 85 → grade A
-  - CGPA 1.99 → Probation; 2.00 → not Probation
-- That makes it ideal for the SVV techniques of the course: boundary value analysis, equivalence partitioning, decision tables, state transitions and white-box testing.
-
-**Speaker notes:** This is the "test oracle" problem: to test, you need to know the correct answer in advance. A grading system has a clear oracle; an AI system does not.
+**Speaker notes:** Stress the fourth objective: the system exists so that it can be tested properly; the testing is the main deliverable. The AI proposal failed because of the "test oracle" problem: to test, you must know the correct answer in advance.
 
 ---
 
-### Slide 5: Users and Main Features
+### Slide 4: Users and Main Features
 
 **On the slide:** three columns.
 
@@ -92,15 +88,14 @@ All numbers come from [TESTING_PROFILE.md](TESTING_PROFILE.md) and [SRS.md](SRS.
 | Enroll and remove students | Live total and grade preview | Printable transcript |
 | Review, send back or publish results | Save draft or submit | Change password |
 
-Extra: **demo mode**: one-click switching between demo accounts and a "Reset demo data" button, for presenting.
-
-19 functional requirements (REQ-01 to REQ-19) and 8 non-functional requirements (NFR-01 to NFR-08), written in an IEEE 830-style SRS.
+- **Demo mode:** one-click switching between demo accounts and a "Reset demo data" button, for presenting.
+- Specified in an IEEE 830-style SRS: **19 functional requirements** (REQ-01 to REQ-19) and **8 non-functional requirements** (NFR-01 to NFR-08).
 
 **Picture:** screenshots of the three dashboards side by side.
 
 ---
 
-### Slide 6: Business Rules (the Heart of the System)
+### Slide 5: Business Rules (the Heart of the System)
 
 **On the slide:**
 
@@ -116,11 +111,11 @@ Extra: **demo mode**: one-click switching between demo accounts and a "Reset dem
 
 **Picture:** the grading scale as a coloured bar from 0 to 100.
 
-**Speaker notes:** Mention the rounding trap: Python's built-in `round(2.5)` gives 2 ("banker's rounding"), which would turn a 49.5 into a fail. We used Decimal half-up rounding and wrote a test for it. Every rule is a pure function in one file, `grading.py`, so it can be unit tested without the web app.
+**Speaker notes:** Mention the rounding trap: Python's built-in `round(2.5)` gives 2 ("banker's rounding"), which would turn a 49.5 into a fail. We used Decimal half-up rounding and wrote a test for it.
 
 ---
 
-### Slide 7: Tech Stack and Architecture
+### Slide 6: Tech Stack and Architecture
 
 **On the slide:**
 
@@ -138,137 +133,111 @@ Extra: **demo mode**: one-click switching between demo accounts and a "Reset dem
 - `grading.py`: all business rules, no web code → unit tests
 - `app.py`: routes, role checks, validation, result lifecycle → integration tests
 - `models.py`: 6 tables (users, students, courses, offerings, enrollments, marks)
-- `templates/`: admin, teacher and student pages
 
-**Picture:** a simple layered diagram: Browser → Flask routes (`app.py`) → business rules (`grading.py`) → database (SQLite).
+**Picture:** a layered diagram: Browser → Flask routes (`app.py`) → business rules (`grading.py`) → database (SQLite).
 
-**Speaker notes:** Keeping the rules separate from the web code was a design-for-testability decision (NFR-06 and NFR-08). About 1,000 lines of application code and about 900 lines of test code. Hand over to Member 2.
+**Speaker notes:** Keeping the rules separate from the web code was a design-for-testability decision (NFR-06, NFR-08). About 1,000 lines of application code and 900 lines of test code. Hand over to Member 2.
 
 ---
 
-## Part 2 — Member 2: How We Applied SVV
+## Member 2: How We Applied SVV
 
-### Slide 8: Verification vs. Validation
+### Slide 7: SVV Approach and Test Plan
 
 **On the slide:**
 
 | | Verification | Validation |
 |---|---|---|
 | Question | "Are we building the product right?" | "Are we building the right product?" |
-| Checks against | The specification (SRS) | The users' real needs |
-| What we did | SRS review against the code, unit and integration tests, code inspection, white-box analysis | Use-case and system tests per role, the demo with real flows, manual browser tests |
+| What we did | SRS review against the code, unit and integration tests, code inspection, white-box analysis | Use-case tests per role, demo with real flows, manual browser tests |
 
-- **The SRS is the test basis:** every test traces to a REQ, BR or NFR ID.
-
-**Speaker notes:** Static testing (reviewing documents and code without running them) is also verification. We found 5 defects in the SRS itself this way (slide 19).
-
----
-
-### Slide 9: Test Plan (IEEE 829)
-
-**On the slide:**
+*Test levels (IEEE 829 test plan)*
 
 | Level | What | How |
 |---|---|---|
 | Unit | `grading.py` functions | EP, BVA, decision table, basis paths |
-| Integration | Routes + database + templates | Flask test client, fresh temporary database per test |
-| System | Complete flows per role, demo mode | Automated use-case tests + manual browser tests |
+| Integration / system | Routes + database + pages, full flows per role | Flask test client, fresh temporary database per test |
 | Security | Role checks, data isolation | Negative tests (403, 404, redirect to login) |
 | Static | SRS vs. code | Review + an automated guard test |
 | Non-functional | Performance, usability, portability | Timing, inspection, manual checks |
 
+- **The SRS is the test basis:** every test traces to a REQ, BR or NFR ID.
 - **Exit criteria:** 100% of automated tests pass; every Must requirement has a passing test; no open High defect.
-- **Main risks:** rounding at x.5; hiding buttons mistaken for security; demo mode left on; SRS and code drifting apart.
 
-**Speaker notes:** Each automated test creates its own temporary database, so tests are independent and can run in any order.
+**Speaker notes:** Each automated test creates its own temporary database, so tests are independent. Main risks we planned for: rounding at x.5, hidden buttons mistaken for security, demo mode left on, and the SRS and code drifting apart.
 
 ---
 
-### Slide 10: Equivalence Partitioning
+### Slide 8: Black-Box Testing: Equivalence Partitioning and Boundary Value Analysis
 
-**On the slide:** split each input into classes that behave the same and test one value from each.
+**On the slide:**
+
+*Equivalence partitioning:* split each input into classes that behave the same and test one value from each.
 
 | Input | Valid class | Invalid classes |
 |---|---|---|
 | Midterm mark | 0–30 (decimals allowed) | < 0, > 30, text, empty, NaN/Infinity |
 | Credit hours | 1–4 | < 1, > 4, text |
-| Semester | "Spring/Summer/Fall YYYY" | "Autumn 2026", "Fall 26", "2026", "Fall2026", empty |
-| Login | Right email + password | Wrong password, unknown email |
+| Semester | "Spring/Summer/Fall YYYY" | "Autumn 2026", "Fall 26", "2026", empty |
 
-**Example:** "abc", "", "nan" and "inf" all give the message **"Enter a number"**.
-
-**Speaker notes:** 11 inputs were partitioned (testing profile section 3.1). Invalid classes are tested one at a time so that a failure points to one cause.
-
----
-
-### Slide 11: Boundary Value Analysis
-
-**On the slide:**
-- Bugs hide at the edges, so we test **on** each boundary and **just outside** it.
-- Grading scale: both ends of all 11 bands = **22 boundary values**, e.g. 49 → F, 50 → D, 84 → A-, 85 → A.
-- Components: quiz −0.5 ✗, 0 ✓, 10 ✓, 10.5 ✗; final −1 ✗, 0 ✓, 50 ✓, 51 ✗.
+*Boundary value analysis:* test on each boundary and just outside it.
+- Grading scale: both ends of all 11 bands = **22 boundary values** (49 → F, 50 → D, 84 → A-, 85 → A).
+- Components: quiz −0.5 ✗, 0 ✓, 10 ✓, 10.5 ✗.
 - Rounding: 84.4 → 84 (A-), **84.5 → 85 (A)**; 49.4 → 49 (F), **49.5 → 50 (D)**.
-- Other fields: credit hours 0/1/4/5; semester 0/1/8/9; password 7 vs 8 characters; CGPA 1.99 vs 2.00.
+- Also: credit hours 0/1/4/5, semester 0/1/8/9, password 7 vs 8 characters, CGPA 1.99 vs 2.00.
 
 **Picture:** a number line 0–100 with the band edges marked, highlighting 49|50 and 84|85.
 
-**Speaker notes:** The demo data contains these boundary totals on purpose (49, 50, 84, 85, 100), so they can be shown live.
+**Speaker notes:** 11 inputs were partitioned. Invalid classes are tested one at a time so that a failure points to one cause. The demo data contains boundary totals on purpose (49, 50, 84, 85, 100).
 
 ---
 
-### Slide 12: Decision Table Testing
+### Slide 9: Decision Tables and State Transitions
 
-**On the slide:** BR-06 academic status.
+**On the slide:**
+
+*Decision table: BR-06 academic status*
 
 | | R1 | R2 | R3 | R4 |
 |---|---|---|---|---|
 | CGPA ≥ 2.00 | Y | Y | N | N |
 | Any F this semester | N | Y | N | Y |
 | **Status** | Good Standing | Warning | Probation | Probation |
-| Test data | 2.00, no F | 2.00, F | 1.99, no F | 1.99, F |
 
-- All 4 rules tested (TC-36 to TC-39), with the condition tested exactly on its boundary (2.00 / 1.99).
-- A second decision table covers marks submission: valid or invalid values × Save or Submit × complete or incomplete marks → 4 rules, all tested.
+- All 4 rules tested, exactly on the boundary (2.00 / 1.99). A second table (marks submission) has 4 rules, all tested.
 
-**Speaker notes:** Decision tables make sure every combination of conditions is considered, including R4, where the probation rule takes priority over the warning rule.
-
----
-
-### Slide 13: State Transition Testing
-
-**On the slide:** result lifecycle (BR-07).
-
-**Picture:** the state diagram from the testing profile (section 3.4): Draft → Submitted (teacher submits, all marks complete); Submitted → Draft (admin sends back); Submitted → Published (admin publishes); Published locked.
-
+*State transitions: result lifecycle (BR-07)*
 - **All 5 valid transitions tested** → 100% transition coverage.
-- Invalid events tested: publishing a Draft, sending back a Draft, editing after Submit, enrolling after Publish → correct error messages.
-- **Gap found:** 5 of the 9 invalid state/event combinations are not tested yet, and the SRS does not say whether enrolling while Submitted should be allowed.
+- Invalid events tested: publishing a Draft, sending back a Draft, editing after Submit, enrolling after Publish.
+- **Gap found:** 5 of 9 invalid state/event combinations are not tested yet; the SRS does not say whether enrolling while Submitted is allowed.
 
-**Speaker notes:** The state table (every state × every event) is how we found the gap. This is an honest finding, not a failure: it is listed as a next step.
+**Picture:** the state diagram (`tools/md2docx/diagrams/br07-states.png`): Draft → Submitted → Published, with Send back from Submitted to Draft.
+
+**Speaker notes:** In R4 the probation rule takes priority over the warning rule; the decision table makes sure that combination is not forgotten. The state table (every state × every event) is how we found the gap; it is listed as a next step.
 
 ---
 
-### Slide 14: White-Box Testing: Control Flow Graphs and Cyclomatic Complexity
+### Slide 10: White-Box Testing: Control Flow Graphs and Cyclomatic Complexity
 
 **On the slide:** V(G) = E − N + 2 = number of decisions + 1.
 
 | Function | Nodes | Edges | V(G) | Feasible paths tested | Infeasible |
 |---|---|---|---|---|---|
-| `get_grade(total)` | 9 | 12 | **5** | 4 of 4 | 1 (P5) |
-| `calculate_gpa(courses)` | 9 | 11 | **4** | 3 of 3 | 1 (P4) |
+| `get_grade(total)` | 9 | 12 | **5** | 4 of 4 | 1 |
+| `calculate_gpa(courses)` | 9 | 11 | **4** | 3 of 3 | 1 |
 
-- **Finding:** in `get_grade`, the last line `return "F", 0.00` can **never run**. The range check guarantees total ≥ 0 and the last grade band starts at 0, so the loop always returns earlier. This is unreachable code, logged as **BUG-04**.
+- **Finding:** in `get_grade`, the last line `return "F", 0.00` can **never run**. The range check guarantees total ≥ 0 and the last band starts at 0, so the loop always returns earlier. This is unreachable code, logged as **BUG-04**.
 - `calculate_gpa`: 100% statement and branch coverage of the function.
 
-**Picture:** the two control flow graphs from the testing profile (section 3.5).
+**Picture:** the two control flow graphs (`tools/md2docx/diagrams/cfg-get-grade.png`, `cfg-calculate-gpa.png`).
 
-**Speaker notes:** Explain one path, e.g. P2 of get_grade: N1 → N3 → N4 for total 101 raises "Total must be between 0 and 100". Basis-path analysis found a defect that black-box testing never could, because no input reaches that line. Hand over to Member 3.
+**Speaker notes:** Walk through one path, e.g. N1 → N3 → N4 for total 101, which raises "Total must be between 0 and 100". Basis-path analysis found a defect that black-box testing never could, because no input reaches that line. Hand over to Member 3.
 
 ---
 
-## Part 3 — Member 3: Results, Findings and Demo
+## Member 3: Results and Findings
 
-### Slide 15: Test Automation
+### Slide 11: Test Results and Traceability
 
 **On the slide:**
 
@@ -279,41 +248,21 @@ Extra: **demo mode**: one-click switching between demo accounts and a "Reset dem
 | `test_demo.py` | Demo mode | 15 | 15 |
 | **Total** | | **167** | **167 (100%)** |
 
-- 110 documented test cases (TC-01 to TC-110) + 10 manual test cases (MT-01 to MT-10).
-- Every test case records: requirement, technique, input, expected result, actual result, status.
-- Example: **TC-80**: one row with midterm 31 → "Midterm marks must be between 0 and 30" and "Some marks are invalid… nothing was saved." → no marks stored → **Pass**.
+- 110 documented test cases (TC-01 to TC-110) + 10 manual test cases; each records requirement, technique, input, expected and actual result, status.
+- **Traceability:** 19 / 19 functional requirements and all 7 business rules have passing tests; all 33 validation messages in SRS section 7 are asserted.
+- **Guard test:** fails if the SRS lists a message the code no longer produces, so documents and code cannot drift apart unnoticed.
 
 **Picture:** screenshot of the terminal showing `167 passed`.
 
-**Speaker notes:** PyTest counts each parametrized value separately, which is why 110 test cases give 167 PyTest tests. The full suite runs in a few seconds.
+**Speaker notes:** PyTest counts each parametrized value separately, which is why 110 test cases give 167 tests. Example test case TC-80: midterm 31 in one row → "Midterm marks must be between 0 and 30", nothing saved → Pass. The full suite runs in a few seconds.
 
 ---
 
-### Slide 16: Requirements Traceability Matrix
-
-**On the slide:**
-- **19 / 19 functional requirements** have at least one passing automated test.
-- All 7 business rules are covered at their boundaries.
-- All 33 validation messages in SRS section 7 are asserted by tests.
-- **Guard test:** `test_srs_section7_messages_exist_in_code` fails if the SRS lists a message that the code no longer produces, so documents and code cannot drift apart unnoticed.
-
-| Req. | Test cases | Technique | Result |
-|---|---|---|---|
-| REQ-03 Students | TC-47 to TC-53 | BVA, EP | Pass |
-| REQ-09 Validate marks | TC-14 to TC-23, TC-80 | BVA, EP | Pass |
-| REQ-12 Status | TC-36 to TC-39, TC-87 | Decision table | Pass |
-| REQ-13 Lifecycle | TC-81 to TC-86 | State transition | Pass |
-| REQ-16 Role checks | TC-44, TC-45, TC-93 | Security | Pass |
-
-*(sample rows; the full matrix is in section 7 of the testing profile)*
-
----
-
-### Slide 17: Security and Non-Functional Testing
+### Slide 12: Security and Non-Functional Testing
 
 **On the slide:**
 
-*Security (negative tests)*
+*Security (negative tests), all passing*
 - Page opened without login → redirected to login
 - Wrong role (5 combinations) → **403 Access denied**
 - Teacher opens another teacher's course → 403
@@ -324,91 +273,72 @@ Extra: **demo mode**: one-click switching between demo accounts and a "Reset dem
 
 | NFR | Result |
 |---|---|
-| NFR-05 Performance (< 2 s) | **Pass:** slowest median 61.7 ms, slowest single request 236.9 ms |
-| NFR-02 Data integrity | Pass: duplicates rejected (email, roll no., course code, offering) |
+| NFR-05 Performance (< 2 s) | **Pass:** slowest median 61.7 ms, slowest request 236.9 ms |
+| NFR-02 Data integrity | Pass: duplicates rejected |
 | NFR-03 Reliability | Pass: nothing saved if any mark is invalid |
-| NFR-06 Maintainability | Pass: all rules in one module with no web code |
-| NFR-01 Security | **Partly met:** see BUG-02 and BUG-03 |
+| NFR-06 Maintainability, NFR-08 Testability | Pass |
+| NFR-01 Security | **Partly met** (BUG-02, BUG-03) |
 | NFR-04 Usability, NFR-07 Portability | Manual tests still to run |
 
 **Speaker notes:** 5 of 8 NFRs are fully verified. We report "partly met" honestly instead of claiming everything passed.
 
 ---
 
-### Slide 18: Defects Found (Main Findings)
+### Slide 13: Defects Found
 
 **On the slide:**
 
 | ID | Found by | Defect | Severity | Status |
 |---|---|---|---|---|
-| BUG-01 | Manual run | `seed.py` crashed while the app was running (file locked) | Medium | **Fixed** |
+| BUG-01 | Manual run | `seed.py` crashed while the app was running | Medium | **Fixed** |
 | BUG-02 | Exploratory security test | No CSRF protection: another website can make a logged-in admin publish results | Medium | Open |
-| BUG-03 | Exploratory security test | Open redirect after Publish (redirects to the Referer header) | Low | Open |
+| BUG-03 | Exploratory security test | Open redirect after Publish | Low | Open |
 | BUG-04 | White-box analysis | Unreachable line in `get_grade` | Trivial | Open |
-| BUG-05 | Review | Results review sorts semesters alphabetically, not by date | Low | Open |
+| BUG-05 | Review | Results review sorts semesters alphabetically | Low | Open |
 | BUG-06 | Code inspection | Default secret key and debug mode | Low | Open |
 
-- **12 defects in total:** 6 in the code, 5 in the SRS, 1 in a test. 7 are closed.
+- **Static testing of the SRS** found 5 documentation defects, all fixed (e.g. the error-message table listed 17 messages; the code produces 32).
+- **12 defects in total:** 6 code, 5 documentation, 1 test-ware. 7 closed.
 
-**Speaker notes:** BUG-02 is the most important finding. All 167 tests passed, yet the system still had a security weakness: passing tests only prove what you tested. It was found by exploratory testing, outside the planned test cases. Each technique found different kinds of bugs.
-
----
-
-### Slide 19: Static Testing: Defects in the Documents
-
-**On the slide:** reviewing the SRS against the code found 5 documentation defects, all fixed:
-- **DOC-01:** the error-message table had 17 rows; the code produces 32 messages (now 33 with demo mode).
-- **DOC-02:** BR-04 said an empty semester "has no GPA", but the function returns 0.00.
-- **DOC-03:** REQ-04 and REQ-05 left out delete behaviour.
-- **DOC-04, DOC-05:** wrong alert colours and a wrong section reference.
-
-Also 1 test-ware defect (TW-01): a test failed for the wrong reason (database error) and was corrected.
-
-**Speaker notes:** Defects in requirements are the cheapest to fix and the most expensive to miss. Tests can be wrong too; TW-01 shows why a failing test must be checked, not just made to pass.
+**Speaker notes:** BUG-02 is the most important finding: all 167 tests passed, yet the system still had a security weakness, found by exploratory testing outside the planned test cases. The test-ware defect (TW-01) was a test that failed for the wrong reason, which shows tests can be wrong too.
 
 ---
 
-### Slide 20: Live Demo (about 5 minutes)
+### Slide 14: Lessons Learned, Conclusion and Live Demo
 
-**On the slide:** the steps, as a checklist.
-1. Reset demo data.
-2. **Teacher (Mr. Bilal):** type 31 in a Midterm box → rejected, nothing saved. Fill the rows → Submit.
-3. **Admin:** dashboard shows results waiting → open → **Publish**.
-4. **Student Hamza:** total 49 = F, CGPA above 2.00 → **Warning**.
+**On the slide:**
+
+*Lessons learned*
+1. **Testability is designed in:** pure business-rule functions made exact unit testing possible.
+2. **Each technique finds different bugs:** BVA found rounding risks, white-box found unreachable code, exploratory testing found CSRF, reviews found SRS gaps.
+3. **100% passing tests ≠ bug-free.**
+4. **Keep documents and code in sync** with traceability IDs.
+
+*Conclusion*
+- All 19 functional requirements and 7 business rules verified; 167 / 167 tests pass.
+- **Future work:** CSRF protection, the 5 untested state combinations, code coverage with pytest-cov, the remaining manual tests.
+
+*Live demo:* teacher → admin → students → security → `pytest`
+
+**Speaker notes:** Run the demo after this slide (about 5 minutes). Start the app beforehand with `python app.py` and open http://127.0.0.1:5000. Switch users with the demo panel in the sidebar; no logging out. Keep screenshots ready in case the demo fails.
+1. Click **Reset demo data**.
+2. **Teacher (Mr. Bilal):** type 31 in a Midterm box → rejected, nothing saved (BVA). Fill the rows → Submit.
+3. **Admin:** results are waiting → open → **Publish** (state transition).
+4. **Student Hamza:** total 49 = F, CGPA above 2.00 → **Warning** (decision table).
 5. **Student Areeba:** CGPA below 2.00 → **Probation**.
 6. **Security:** as a student, open `/admin` → **403 Access denied**.
 7. Terminal: `pytest -v` → **167 passed**.
 
-**Speaker notes:** Use the demo panel in the sidebar to switch users; no logging out. Start the app beforehand with `python app.py` and open http://127.0.0.1:5000. Keep screenshots ready in case the demo fails. Each step demonstrates a technique: step 2 is BVA, steps 4–5 the decision table, step 3 the state transition, step 6 the security tests.
-
 ---
 
-### Slide 21: Lessons Learned
+## Closing
+
+### Slide 15: Thank You
 
 **On the slide:**
-1. **Testability is designed in:** keeping the business rules in a pure module made exact unit testing possible.
-2. **Each technique finds different bugs:** BVA found rounding risks, white-box found unreachable code, exploratory testing found CSRF, reviews found SRS gaps.
-3. **100% passing tests ≠ bug-free:** 167/167 passed and the system still had a CSRF weakness.
-4. **Keep documents and code in sync:** traceability IDs and the guard test stopped the SRS from drifting.
-5. **Watch for language traps:** Python's `round()` uses banker's rounding and would have given wrong grades at x.5.
-
----
-
-### Slide 22: Conclusion, Future Work, Questions
-
-**On the slide:**
-
-*Conclusion*
-- All 19 functional requirements and all 7 business rules verified; 167 / 167 automated tests pass.
-- Ready to demonstrate; before real use, fix BUG-02 and BUG-03 and switch demo mode off.
-
-*Future work*
-- Add CSRF protection and fix the open redirect, each with a test.
-- Test the 5 untested invalid state combinations.
-- Measure code coverage with pytest-cov.
-- Run the remaining manual tests (printing, dark theme, mobile view, other browsers and OS).
-
-**Thank you. Questions?**
+- Thank you
+- Questions?
+- Group member names; GitHub repository link (optional)
 
 ---
 
