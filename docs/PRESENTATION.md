@@ -1,5 +1,7 @@
 # Presentation Content: Student Result Management System (SRMS)
 
+The finished slides are in [SRMS_Presentation.pptx](SRMS_Presentation.pptx), built from this content by `tools/pptx`.
+
 Content for a group presentation in the Software Verification and Validation course: 15 slides (title, table of contents, 4 slides per member, thank you). Each slide has the text to put on it, a picture idea and short speaker notes.
 
 | Slides | Presenter | Topic |
@@ -244,6 +246,7 @@ Content for a group presentation in the Software Verification and Validation cou
 *What we learned*
 - Planning for testing early makes testing easier.
 - Different techniques find different problems.
+- Passing tests do not prove there are no bugs.
 
 *Live demo*
 

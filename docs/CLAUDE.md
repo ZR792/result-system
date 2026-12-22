@@ -17,6 +17,7 @@ It was chosen because every rule has an exact expected output, which makes it id
 - **Word copies:** `docs/SRS.docx` and `docs/TESTING_PROFILE.docx` are generated from the .md files; never edit them by hand. After changing either .md, regenerate:
   `cd tools/md2docx && npm install && node md2docx.js && powershell -ExecutionPolicy Bypass -File update.ps1`
   (`update.ps1` fills in the table of contents through Microsoft Word). If a Mermaid diagram changes, edit `diagrams.py` too, then run `python diagrams.py && python render.py` (uses Edge to make the PNGs).
+- **Presentation:** `docs/SRMS_Presentation.pptx` is generated from the content in `docs/PRESENTATION.md`; change both together. Rebuild: `cd tools/pptx && npm install && python shots.py && node build.js` (`shots.py` needs Edge and internet for the CDN styles; `powershell -File preview.ps1 -OutDir <folder>` saves slide images to check the layout).
 - **Testing profile:** `docs/TESTING_PROFILE.md` (v0.1 draft). Test case IDs TC-01 to TC-110 (automated) and MT-01 to MT-10 (manual); defects BUG-nn / DOC-nn / TW-nn. When tests are added or changed, update its section 4 (test cases), 5.1 (counts), 7 (RTM) and 8 (summary) as well as SRS section 9.
 
 ## Run it
