@@ -6,6 +6,7 @@ Tracks every change to the project and what is still to do. Add an entry with ea
 
 - **Automated tests:** 167, all passing (`pytest -v`)
 - **SRS:** [SRS.md](SRS.md) is the working copy. The original Word file is now **out of date** (see To do).
+- **Live site:** https://result-system-s3ex.onrender.com (Render free plan; sleeps after 15 minutes idle, data resets to the demo data on restart)
 - **Repository:** https://github.com/ZR792/result-system (private, branch `main`)
 - **Requirements still tested manually:** REQ-15, printing from the browser only
 
@@ -18,11 +19,14 @@ Tracks every change to the project and what is still to do. Add an entry with ea
   - add tests for the 5 untested rejected state combinations (section 3.4) and decide whether enrolling while Submitted is allowed
 - [ ] Fix open defects from the testing profile, each with a test: BUG-02 no CSRF protection (Medium), BUG-03 open redirect via Referer (Low), BUG-05 Results review semester order (Low); decide on BUG-04 (unreachable line in `get_grade`) and BUG-06 (default secret key, debug mode)
 - [ ] Fill in group member names on presentation slides 1 and 15, and update slides 11 and 13 if tests or bugs change
-- [ ] Deploy on Render (sign up, New + > Blueprint, this repository) and test the live link before the presentation
 - [ ] Fill in the SRS title page: university logo, instructor name, group member names
 - [ ] Decide whether the generated [SRS.docx](SRS.docx) replaces the original `SRS - Student Result Management System.docx`
 
 ## Change log
+
+### 2026-12-23
+
+- **Deployed the app on Render:** https://result-system-s3ex.onrender.com. Checked the live site: login page with Quick demo access, switching to admin opens the dashboard, a student opening /admin gets 403, styles load.
 
 ### 2026-12-22
 
